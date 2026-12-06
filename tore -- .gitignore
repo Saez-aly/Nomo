@@ -1,0 +1,216 @@
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'vite.config.ts', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/.env.example b/.env.example[m
+[1mdeleted file mode 100644[m
+[1mindex f2eea12..0000000[m
+[1m--- a/.env.example[m
+[1m+++ /dev/null[m
+[36m@@ -1,13 +0,0 @@[m
+[31m-# [NOMO-SECURITY] Never commit .env or real secrets.[m
+[31m-NODE_ENV=development[m
+[31m-AUTH_MODE=development[m
+[31m-[m
+[31m-# [NOMO-CONFIG] Frontend (Vite exposes VITE_* to import.meta.env)[m
+[31m-VITE_API_URL=/api[m
+[31m-VITE_APP_NAME=Nomo[m
+[31m-[m
+[31m-# [NOMO-TODO] Phase 1 — fill in later[m
+[31m-# MONGODB_URI=[m
+[31m-# PORT=4000[m
+[31m-# GEMINI_API_KEY=[m
+[31m-# OPENAI_API_KEY=[m
+\ No newline at end of file[m
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mdeleted file mode 100644[m
+[1mindex c3563d3..0000000[m
+[1m--- a/.gitignore[m
+[1m+++ /dev/null[m
+[36m@@ -1,35 +0,0 @@[m
+[31m-# Logs[m
+[31m-logs[m
+[31m-*.log[m
+[31m-npm-debug.log*[m
+[31m-yarn-debug.log*[m
+[31m-yarn-error.log*[m
+[31m-pnpm-debug.log*[m
+[31m-lerna-debug.log*[m
+[31m-[m
+[31m-node_modules[m
+[31m-dist[m
+[31m-dist-ssr[m
+[31m-*.local[m
+[31m-[m
+[31m-# Editor directories and files[m
+[31m-.vscode/*[m
+[31m-!.vscode/extensions.json[m
+[31m-.idea[m
+[31m-.DS_Store[m
+[31m-*.suo[m
+[31m-*.ntvs*[m
+[31m-*.njsproj[m
+[31m-*.sln[m
+[31m-*.sw?[m
+[31m-[m
+[31m-# [NOMO-SECURITY] Environment secrets[m
+[31m-.env[m
+[31m-.env.*[m
+[31m-!.env.example[m
+[31m-[m
+[31m-# Local databases and private data[m
+[31m-*.sqlite[m
+[31m-*.sqlite3[m
+[31m-*.db[m
+[31m-uploads/[m
+[1mdiff --git a/NOMO_CHANGELOG.md b/NOMO_CHANGELOG.md[m
+[1mdeleted file mode 100644[m
+[1mindex 20d1649..0000000[m
+[1m--- a/NOMO_CHANGELOG.md[m
+[1m+++ /dev/null[m
+[36m@@ -1,17 +0,0 @@[m
+[31m-# NOMO — CHANGELOG[m
+[31m-[m
+[31m-## 2026-12-05 — Session 1[m
+[31m-[m
+[31m-Added:[m
+[31m-- NOMO_MASTER_SPEC.md populated with spec v0.[m
+[31m-- NOMO_PROGRESS.md, NOMO_CHANGELOG.md, NOMO_DECISIONS.md, README.md.[m
+[31m-- .env.example populated with env var names.[m
+[31m-- src/config/nomo.ts — centralized config constants.[m
+[31m-- [NOMO-*] markers in index.html, vite.config.ts, src/main.tsx,[m
+[31m-  src/Message.tsx, src/App.tsx, src/index.css, src/App.css.[m
+[31m-[m
+[31m-Changed:[m
+[31m-- index.html title: "Vite + React + TS" -> "Nomo — Get to Nomo."[m
+[31m-[m
+[31m-Known issues:[m
+[31m-- src/App.tsx exports wrong component (Message instead of App). Fix pending.[m
+\ No newline at end of file[m
+[1mdiff --git a/NOMO_DECISIONS.md b/NOMO_DECISIONS.md[m
+[1mdeleted file mode 100644[m
+[1mindex 0538a9c..0000000[m
+[1m--- a/NOMO_DECISIONS.md[m
+[1m+++ /dev/null[m
+[36m@@ -1,34 +0,0 @@[m
+[31m-# NOMO — DECISIONS LOG[m
+[31m-[m
+[31m-Append-only. Do not delete past entries.[m
+[31m-[m
+[31m-## D-001 — Frontend stack[m
+[31m-Date: 2026-12-05. React + Vite + TypeScript.[m
+[31m-Status: In place (Vite 4.1 / React 18.2 / TS 4.9).[m
+[31m-[m
+[31m-## D-002 — Backend stack[m
+[31m-Date: 2026-12-05. Node + Express + Mongoose + MongoDB Atlas.[m
+[31m-Status: Not yet implemented.[m
+[31m-[m
+[31m-## D-003 — Dev auth mode[m
+[31m-Date: 2026-12-05. AUTH_MODE=development locally; real auth in Phase 13.[m
+[31m-Status: Env var reserved.[m
+[31m-[m
+[31m-## D-004 — Source of truth[m
+[31m-Date: 2026-12-05. NOMO_MASTER_SPEC.md is authoritative.[m
+[31m-Status: Active.[m
+[31m-[m
+[31m-## D-005 — Version strategy (PENDING)[m
+[31m-Question: Stay on Vite 4 / TS 4.9, or upgrade to Vite 6 / TS 5.x?[m
+[31m-Recommendation: Stay pinned now; upgrade later as an isolated task.[m
+[31m-Status: Awaiting approval.[m
+[31m-[m
+[31m-## D-006 — Styling (PENDING)[m
+[31m-Question: CSS Modules + tokens, or Tailwind?[m
+[31m-Recommendation: CSS Modules + tokens.[m
+[31m-Status: Awaiting approval.[m
+[31m-[m
+[31m-## D-007 — Router (PENDING)[m
+[31m-Question: Install react-router-dom v6 next session?[m
+[31m-Recommendation: Yes.[m
+[31m-Status: Awaiting approval.[m
+\ No newline at end of file[m
+[1mdiff --git a/NOMO_MASTER_SPEC.md b/NOMO_MASTER_SPEC.md[m
+[1mdeleted file mode 100644[m
+[1mindex 3a76a30..0000000[m
+[1m--- a/NOMO_MASTER_SPEC.md[m
+[1m+++ /dev/null[m
+[36m@@ -1,1498 +0,0 @@[m
+[31m-# NOMO — MASTER DEVELOPMENT SPECIFICATION[m
+[31m-[m
+[31m-**Project:** Nomo[m
+[31m-**Product:** Personal CRM / Personal Memory Management System[m
+[31m-**Tagline:** Get to Nomo.[m
+[31m-**Product owner:** Aly Saez[m
+[31m-**Design collaborator:** Len Reyes[m
+[31m-**Architecture:** React + Vite + Node.js + Express.js + MongoDB Atlas[m
+[31m-**Application type:** Multi-user Progressive Web Application (PWA)[m
+[31m-[m
+[31m-**Document purpose:** This is the permanent source of truth for the Nomo project. All development sessions, code changes, new features and design decisions must follow this document unless the specification is deliberately updated.[m
+[31m-[m
+[31m----[m
+[31m-[m
+[31m-# 00 — DEVELOPMENT RULES AND PROJECT MANAGEMENT[m
+[31m-[m
+[31m-## 00.1 Core development principle[m
+[31m-[m
+[31m-Nomo must be developed incrementally.[m
+[31m-[m
+[31m-Do not attempt to complete the entire application in one development session.[m
+[31m-[m
+[31m-Each development session must have a specific objective, and existing working features must be preserved.[m
+[31m-[m
+[31m-The developer or AI coding agent must:[m
+[31m-[m
+[31m-1. Inspect the existing project before modifying anything.[m
+[31m-2. Read this master specification.[m
+[31m-3. Identify the current development phase.[m
+[31m-4. Identify existing working functionality.[m
+[31m-5. Implement only the requested changes.[m
+[31m-6. Test the affected functionality.[m
+[31m-7. Update the project progress documentation.[m
+[31m-8. Report completed, incomplete and broken functionality.[m
+[31m-[m
+[31m-Never regenerate the entire project just to implement a small change.[m
+[31m-[m
+[31m-Never replace working components with placeholders.[m
+[31m-[m
+[31m-Never claim functionality is complete without testing it.[m
+[31m-[m
+[31m-## 00.2 Project documentation[m
+[31m-[m
+[31m-Maintain these files in the project root:[m
+[31m-[m
+[31m-- `NOMO_MASTER_SPEC.md` — permanent project specification.[m
+[31m-- `NOMO_PROGRESS.md` — development progress and completed phases.[m
+[31m-- `NOMO_CHANGELOG.md` — chronological changes.[m
+[31m-- `NOMO_DECISIONS.md` — confirmed product and architecture decisions.[m
+[31m-- `README.md` — installation, configuration and development instructions.[m
+[31m-- `.env.example` — required environment variable names without real secrets.[m
+[31m-[m
+[31m-At the beginning of every development session, inspect the master specification and progress document.[m
+[31m-[m
+[31m-At the end of every session, update the progress document and changelog.[m
+[31m-[m
+[31m-## 00.3 Code customization markers[m
+[31m-[m
+[31m-Use searchable markers throughout the codebase so future modifications are easy to locate.[m
+[31m-[m
+[31m-Required markers:[m
+[31m-[m
+[31m-- `// [NOMO-CONFIG]` — settings and values users may customize.[m
+[31m-- `// [NOMO-CHANGEPOINT]` — code locations intended for future modifications.[m
+[31m-- `// [NOMO-TODO]` — unfinished functionality.[m
+[31m-- `// [NOMO-DECISION]` — important architectural decisions.[m
+[31m-- `// [NOMO-SECURITY]` — security-sensitive code.[m
+[31m-- `// [NOMO-OFFLINE]` — offline functionality and synchronization.[m
+[31m-- `// [NOMO-UI]` — design and interface customization.[m
+[31m-- `// [NOMO-INTEGRATION]` — external API integration points.[m
+[31m-[m
+[31m-Example:[m
+[31m-[m
+[31m-```js[m
+[31m-// [NOMO-CONFIG][m
+[31m-// Change the default dashboard background here.[m
+[31m-export const DEFAULT_BACKGROUND = "warm-cream";[m
+[31m-[m
+[31m-// [NOMO-CHANGEPOINT][m
+[31m-// Modify available dashboard themes here.[m
+[31m-export const AVAILABLE_THEMES = [[m
+[31m-  "warm-crea

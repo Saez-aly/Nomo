@@ -1,0 +1,75 @@
+/* MobileNav — hidden on desktop, shown on mobile only */
+
+/* ── Top bar ──────────────────────────────────────────────────────────────── */
+
+.topBar {
+  display: none; /* shown via media query below */
+  align-items: center;
+  padding: 0 var(--space-5);
+  height: 56px;
+  background: var(--color-sidebar);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+.topBarLogo {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+
+/* ── Bottom tab bar ───────────────────────────────────────────────────────── */
+
+.bottomNav {
+  display: none; /* shown via media query below */
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--mobile-nav-h);
+  background: var(--color-sidebar);
+  border-top: 1px solid var(--color-sidebar-border);
+  z-index: 100;
+  padding: 0 var(--space-2);
+  /* account for iPhone home indicator */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 1;
+  height: 100%;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 10px;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.tab:hover {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.tabActive {
+  color: var(--color-accent);
+}
+
+.tabLabel {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ── Show on mobile ───────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .topBar    { display: flex; }
+  .bottomNav { display: flex; }
+}

@@ -1,19 +1,36 @@
 import { Routes, Route } from 'react-router-dom';
-import StatusPage from './pages/StatusPage';
+import AppShell    from './components/layout/AppShell';
+import Dashboard   from './pages/Dashboard';
+import ComingSoon  from './pages/ComingSoon';
 
-// [NOMO-UI] Temporary app shell. Will be replaced by <AppShell /> in Phase 2.
-// [NOMO-CHANGEPOINT] Add routes here as each phase is completed. Example:
-//   Phase 2:  <Route path="/"         element={<Dashboard />} />
-//   Phase 3:  <Route path="/notes"    element={<Notes />} />
-//   Phase 4:  <Route path="/foods"    element={<Foods />} />
+// [NOMO-UI] AppShell wraps every page from Phase 2 onwards.
+// [NOMO-CHANGEPOINT] Replace <ComingSoon /> with the real page as each phase completes.
+//   Phase 3:  <Route path="/notes"     element={<Notes />}     />
+//   Phase 4:  <Route path="/foods"     element={<Foods />}     />
+//   Phase 4:  <Route path="/favorites" element={<Favorites />} />
+//   Phase 5:  <Route path="/gifts"     element={<Gifts />}     />
+//   Phase 6:  <Route path="/calendar"  element={<Calendar />}  />
+//   Phase 7:  <Route path="/cycle"     element={<Cycle />}     />
+//   Phase 8:  <Route path="/album"     element={<Album />}     />
+//   Phase 8:  <Route path="/people"    element={<People />}    />
+
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<StatusPage />} />
-    </Routes>
+    <AppShell>
+      <Routes>
+        <Route path="/"          element={<Dashboard />}  />
+        <Route path="/notes"     element={<ComingSoon />} />
+        <Route path="/foods"     element={<ComingSoon />} />
+        <Route path="/favorites" element={<ComingSoon />} />
+        <Route path="/gifts"     element={<ComingSoon />} />
+        <Route path="/cycle"     element={<ComingSoon />} />
+        <Route path="/calendar"  element={<ComingSoon />} />
+        <Route path="/album"     element={<ComingSoon />} />
+        <Route path="/people"    element={<ComingSoon />} />
+        <Route path="*"          element={<ComingSoon />} />
+      </Routes>
+    </AppShell>
   );
 }
 
-// [NOMO-TODO] BUG FIXED — was incorrectly exporting Message instead of App.
-// App.tsx now correctly exports App. Flagged in Session 1; approved Session 2.
 export default App;

@@ -3,13 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "server": "node server/index.js",
-    "server:watch": "node --watch server/index.js",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
-  },
+ "scripts": {
+  "dev": "vite",
+  "server": "node server/index.js",
+  "server:watch": "node --watch server/index.js",
+  "build": "tsc && vite build",
+  "preview": "vite preview",
+  "test:server": "node --test server/tests/notes.helpers.test.js server/tests/notes.http.test.js server/tests/notes.service.test.js"
+},
   "dependencies": {
     "@tanstack/react-query": "^5.62.0",
     "cors": "^2.8.5",

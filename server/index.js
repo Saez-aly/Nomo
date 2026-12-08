@@ -10,6 +10,7 @@ import { connectDB }         from './db/connect.js';
 import { devAuthMiddleware } from './middleware/devAuth.js';
 import { errorHandler }      from './middleware/errorHandler.js';
 import healthRouter          from './routes/health.js';
+import notesRouter           from './routes/notes.js';
 
 const app = express();
 
@@ -32,9 +33,10 @@ app.use(devAuthMiddleware);
 // ── Routes ────────────────────────────────────────────────────────────────────
 
 app.use('/api/health', healthRouter);
+app.use('/api/notes',  notesRouter);   // Phase 3
 
 // [NOMO-CHANGEPOINT] Register new route modules below as phases are completed.
-// Example (Phase 3):  app.use('/api/notes', notesRouter);
+// Example (Phase 4):  app.use('/api/foods', foodsRouter);
 
 // ── Error handler (must be registered last) ───────────────────────────────────
 app.use(errorHandler);

@@ -20,6 +20,15 @@ router.get('/summary', asyncHandler(async (req, res) => {
   res.json({ ok: true, data: await notes.getSummary(uid(req)) });
 }));
 
+// Quick Reminders: ?from=YYYY-MM-DD&includeCompleted=true&limit=10
+router.get('/reminders', asyncHandler(async (req, res) => {
+  const { from, includeCompleted, limit } = req.query;
+  res.json({
+    ok: true,
+    data: await notes.listReminders(uid(req), { from, includeCompleted: includeCompleted === 'true', limit }),
+  });
+}));
+
 router.get('/search', asyncHandler(async (req, res) => {
   res.json({ ok: true, data: await notes.searchNotes(uid(req), req.query.q, parseInt(req.query.limit, 10) || 10) });
 }));

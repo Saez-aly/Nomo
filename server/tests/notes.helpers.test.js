@@ -81,6 +81,33 @@ describe('cleanNoteInput', () => {
   });
 });
 
+describe('reminders', () => {
+  test('a reminder needs a date but no title', () => {
+    const f = cleanNoteInput({ typeKey: 'reminder', body: 'Buy her cheesecake', eventDate: '2026-12-10' });
+    assert.equal(f.typeKey, 'reminder');
+    assert.equal(f.eventDate, '2026-12-10');
+    const e = fieldsOf(() => cleanNoteInput({ typeKey: 'reminder', body: 'Buy her cheesecake' }));
+    assert.equal(e.eventDate, 'Pick a date for this reminder.');
+    assert.ok(!e.title);
+  });
+  test('clearing the date of an existing reminder is refused', () => {
+    const current = { typeKey: 'reminder', title: '', body: 'x', eventDate: '2026-12-10' };
+    assert.ok(fieldsOf(() => cleanNoteInput({ eventDate: '' }, { current })).eventDate);
+  });
+  test('completed: only reminders, only booleans, first tick time is kept', () => {
+    const open = { typeKey: 'reminder', title: '', body: 'x', eventDate: '2026-12-10', completedAt: null };
+    assert.ok(cleanNoteInput({ completed: true }, { current: open }).completedAt instanceof Date);
+    assert.equal(cleanNoteInput({ completed: false }, { current: { ...open, completedAt: new Date() } }).completedAt, null);
+    assert.ok(!('completedAt' in cleanNoteInput({ completed: true }, { current: { ...open, completedAt: new Date() } })));
+    assert.ok(fieldsOf(() => cleanNoteInput({ completed: 'yes' }, { current: open })).completed);
+    assert.ok(fieldsOf(() => cleanNoteInput({ completed: true }, { current: { typeKey: 'note', title: 'T', body: 'B' } })).completed);
+  });
+  test('changing a done reminder into a note clears completedAt', () => {
+    const done = { typeKey: 'reminder', title: '', body: 'x', eventDate: '2026-12-10', completedAt: new Date() };
+    assert.equal(cleanNoteInput({ typeKey: 'note', title: 'T' }, { current: done }).completedAt, null);
+  });
+});
+
 describe('replies and search helpers', () => {
   test('reply must have text', () => {
     assert.equal(fieldsOf(() => cleanReplyInput({ body: '  ' })).body, 'Please write something before replying.');

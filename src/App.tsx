@@ -1,11 +1,13 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useParams } from 'react-router-dom';
 import AppShell    from './components/layout/AppShell';
 import Dashboard   from './pages/Dashboard';
 import ComingSoon  from './pages/ComingSoon';
+import NotesList   from './pages/notes/NotesList';
+import NoteEditor  from './pages/notes/NoteEditor';
+import NoteDetail  from './pages/notes/NoteDetail';
 
 // [NOMO-UI] AppShell wraps every page from Phase 2 onwards.
 // [NOMO-CHANGEPOINT] Replace <ComingSoon /> with the real page as each phase completes.
-//   Phase 3:  <Route path="/notes"     element={<Notes />}     />
 //   Phase 4:  <Route path="/foods"     element={<Foods />}     />
 //   Phase 4:  <Route path="/favorites" element={<Favorites />} />
 //   Phase 5:  <Route path="/gifts"     element={<Gifts />}     />
@@ -14,12 +16,21 @@ import ComingSoon  from './pages/ComingSoon';
 //   Phase 8:  <Route path="/album"     element={<Album />}     />
 //   Phase 8:  <Route path="/people"    element={<People />}    />
 
+function EditRoute() {
+  const { id } = useParams();
+  return <NoteEditor key={id} />;
+}
+
 function App() {
   return (
     <AppShell>
       <Routes>
         <Route path="/"          element={<Dashboard />}  />
-        <Route path="/notes"     element={<ComingSoon />} />
+        <Route path="/notes"          element={<NotesList />}  />
+        <Route path="/notes/new"      element={<NoteEditor />} />
+        <Route path="/notes/:id"      element={<NoteDetail />} />
+        {/* key: a fresh editor per note, so its form never shows another note's text */}
+        <Route path="/notes/:id/edit" element={<EditRoute />} />
         <Route path="/foods"     element={<ComingSoon />} />
         <Route path="/favorites" element={<ComingSoon />} />
         <Route path="/gifts"     element={<ComingSoon />} />

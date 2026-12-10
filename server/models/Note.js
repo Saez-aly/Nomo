@@ -35,11 +35,16 @@ const noteSchema = new mongoose.Schema({
   relatedRefs:   { type: [new mongoose.Schema(refSchemaShape, { _id: false, suppressReservedKeysWarning: true })], default: [] },
   lastActivityAt:{ type: Date, default: Date.now },
   editedAt:      { type: Date, default: null },
+  // Reminders only: when the user ticked it done. null = still open.
+  // Older notes without this field count as open ({ completedAt: null } matches them).
+  completedAt:   { type: Date, default: null },
   clientId:      { type: String, default: undefined },
 });
 
 noteSchema.plugin(userScopePlugin);
 noteSchema.index({ userId: 1, lastActivityAt: -1 });
+// "Upcoming reminders" for Quick Reminders (and the Phase 6 calendar): by type, then date.
+noteSchema.index({ userId: 1, typeKey: 1, eventDate: 1 });
 noteSchema.index({ userId: 1, tags: 1 });
 // One create per (user, clientId): a retried submit returns the existing note.
 noteSchema.index(

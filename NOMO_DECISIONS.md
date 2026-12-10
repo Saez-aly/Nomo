@@ -38,3 +38,18 @@ Date: 2026-12-08. TanStack Query on the frontend for server state; on the
 backend, thin routes call a service layer, and every query is scoped to
 req.user.id (never a userId from the request).
 Status: In place for Notes.
+
+## D-009 — Notes entry types, reminders, images, dates
+Date: 2026-12-09. Product owner decisions for Phase 3 (Notes frontend).
+- C1: Six entry types (Note, Reminder, Nutshell, Food, Gift, Favorites) in
+  src/config/nomo.ts NOTE_TYPES. Labels are renamable; keys are permanent.
+  Food/Gift/Favorites are notes for now; in Phases 4–5 they create real
+  Food/Gift/Favorite records linked to the source note (spec 10.3, 15).
+- C2: A Reminder's date lives only on the note (eventDate + completedAt).
+  Quick Reminders reads GET /api/notes/reminders. The Phase 6 calendar is a
+  view over dated records (events, reminder notes, gift deadlines, cycle
+  forecasts if enabled) and must not copy the date. Cycle tracker stays optional.
+- C3: Image button shown disabled until Phase 3C adds uploads (Cloudinary or S3).
+- C4: Date entry: mmddyy primary, mm/dd/yyyy accepted, plus the native date picker.
+- Replies are text-only for now.
+Status: In place.

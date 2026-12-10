@@ -1,6 +1,6 @@
 // Pure validation for note input. No database access, so it is unit-testable.
 // Messages match the wording agreed for the UI (Phase 3 field table).
-import { NOTE_LIMITS, TYPE_KEY_PATTERN, DEFAULT_TYPE_KEY, NUTSHELL_TYPE_KEY } from '../config/notes.js';
+import { NOTE_LIMITS, TYPE_KEY_PATTERN, DEFAULT_TYPE_KEY, NUTSHELL_TYPE_KEY, REMINDER_TYPE_KEY } from '../config/notes.js';
 import { HttpError } from '../lib/errors.js';
 import { normalizeTags } from '../lib/tags.js';
 
@@ -117,8 +117,23 @@ export function cleanNoteInput(input, { current = null } = {}) {
   const title = fields.title ?? current?.title ?? '';
   const body = fields.body ?? current?.body;
 
+  const eventDate = has(fields, 'eventDate') ? fields.eventDate : current?.eventDate ?? null;
+  const isReminder = typeKey === REMINDER_TYPE_KEY;
+  const titleOptional = typeKey === NUTSHELL_TYPE_KEY || isReminder;
+
   if (creating && !has(input, 'body')) errors.body ??= 'Please write something before saving.';
-  if (!errors.title && typeKey !== NUTSHELL_TYPE_KEY && !title) errors.title = 'Please add a title.';
+  if (!errors.title && !titleOptional && !title) errors.title = 'Please add a title.';
+  if (!errors.eventDate && isReminder && !eventDate) errors.eventDate = 'Pick a date for this reminder.';
+
+  // Ticking a reminder done. Only reminders can be completed.
+  if (has(input, 'completed')) {
+    if (typeof input.completed !== 'boolean') errors.completed = 'Completed must be true or false.';
+    else if (!isReminder) errors.completed = 'Only reminders can be marked done.';
+    else if (!input.completed) fields.completedAt = null;
+    else if (!current?.completedAt) fields.completedAt = new Date(); // keep the first tick time
+  } else if (!isReminder && current?.completedAt) {
+    fields.completedAt = null; // type changed away from reminder
+  }
   if (!errors.body && typeKey === NUTSHELL_TYPE_KEY && typeof body === 'string' && body.length > NOTE_LIMITS.nutshell) {
     errors.body = `Keep it under ${NOTE_LIMITS.nutshell} characters.`;
   }

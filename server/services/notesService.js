@@ -4,11 +4,11 @@ import { Note } from '../models/Note.js';
 import { NoteReply } from '../models/NoteReply.js';
 import { NoteRevision } from '../models/NoteRevision.js';
 import { scopeToUser } from '../plugins/userScope.js';
-import { NOTE_LIMITS, TYPE_KEY_PATTERN } from '../config/notes.js';
+import { NOTE_LIMITS, TYPE_KEY_PATTERN, REMINDER_TYPE_KEY, REMINDER_LIMITS } from '../config/notes.js';
 import { HttpError, notFound } from '../lib/errors.js';
 import { normalizeTag } from '../lib/tags.js';
 import { escapeRegex, makeSnippet } from '../lib/snippet.js';
-import { cleanNoteInput, cleanReplyInput, cleanClientId } from './noteValidation.js';
+import { cleanNoteInput, cleanReplyInput, cleanClientId, parseEventDate } from './noteValidation.js';
 
 // ── DTOs ─────────────────────────────────────────────────────────────────────
 
@@ -30,6 +30,7 @@ export function toNoteDto(doc, extra = {}) {
     relatedRefs:    o.relatedRefs ?? [],
     lastActivityAt: o.lastActivityAt,
     editedAt:       o.editedAt ?? null,
+    completedAt:    o.completedAt ?? null,
     createdAt:      o.createdAt,
     updatedAt:      o.updatedAt,
     ...extra,
@@ -112,6 +113,29 @@ export async function getSummary(userId) {
   return { total: rows.reduce((s, r) => s + r.n, 0), byType };
 }
 
+/**
+ * Reminder notes, nearest date first (overdue ones come first, so nothing is missed).
+ * Feeds dashboard Quick Reminders (spec 05.3).
+ * [NOMO-CHANGEPOINT] Phase 6: the calendar service calls this as one of its
+ * sources (D-009). It reads the note's date; it never copies it.
+ *
+ * @param {string} userId
+ * @param {{ from?: string, includeCompleted?: boolean, limit?: unknown }} [opts]
+ *   from: 'YYYY-MM-DD' — only reminders on or after this date (omit to include overdue).
+ */
+export async function listReminders(userId, { from, includeCompleted = false, limit } = {}) {
+  const max = Math.min(Math.max(parseInt(limit, 10) || REMINDER_LIMITS.default, 1), REMINDER_LIMITS.max);
+  const filter = { userId, typeKey: REMINDER_TYPE_KEY, eventDate: { $ne: null } };
+  if (from != null && from !== '') {
+    const d = typeof from === 'string' ? parseEventDate(from) : null;
+    if (!d) throw new HttpError(400, 'Invalid "from" date. Use YYYY-MM-DD.');
+    filter.eventDate = { $gte: d };
+  }
+  if (!includeCompleted) filter.completedAt = null;
+  const docs = await Note.find(filter).sort({ eventDate: 1, _id: 1 }).limit(max);
+  return docs.map((d) => toNoteDto(d));
+}
+
 export async function getNote(userId, id) {
   const note = await findOwnedNote(userId, id);
   const [replyCount, revisionCount] = await Promise.all([
@@ -167,10 +191,15 @@ export async function updateNote(userId, id, input) {
     });
   }
 
+  // Ticking a reminder done is not an edit: it must not show "edited" or jump the feed.
+  const contentChanged = changed.some((k) => k !== 'completedAt');
+
   try {
     note.set(fields);
-    note.editedAt = now;
-    note.lastActivityAt = now;
+    if (contentChanged) {
+      note.editedAt = now;
+      note.lastActivityAt = now;
+    }
     await note.save();
   } catch (err) {
     if (revision) await NoteRevision.deleteOne({ _id: revision._id }).catch(() => {});

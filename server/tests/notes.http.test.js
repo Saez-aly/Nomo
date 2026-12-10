@@ -57,3 +57,15 @@ test('invalid filter and empty reply are 400', async () => {
   assert.equal((await send('?typeKey=BAD%20KEY', 'GET')).status, 400);
   assert.equal((await send('/aaaaaaaaaaaaaaaaaaaaaaaa/replies', 'POST', { body: ' ' })).status, 400);
 });
+
+test('/reminders is not mistaken for a note id; bad "from" is 400', async () => {
+  const r = await send('/reminders?from=12-08-2026', 'GET');
+  assert.equal(r.status, 400);
+  assert.match(r.json.error.message, /from/);
+});
+
+test('reminder without a date is a 400 with a field message', async () => {
+  const r = await send('', 'POST', { typeKey: 'reminder', body: 'Buy her cheesecake' });
+  assert.equal(r.status, 400);
+  assert.equal(r.json.error.fields.eventDate, 'Pick a date for this reminder.');
+});

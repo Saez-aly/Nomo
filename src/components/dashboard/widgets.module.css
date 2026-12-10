@@ -94,3 +94,78 @@
   opacity: 0.7;
   margin: 0;
 }
+
+.emptyAction {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-accent-hover);
+}
+.emptyAction:hover { text-decoration: underline; }
+
+/* ── Header link ("View all", "+ Add") ────────────────────────────────────── */
+
+.panelLink {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-accent-hover);
+}
+.panelLink:hover { text-decoration: underline; }
+
+/* ── Rows (Recent Notes, Quick Reminders) ─────────────────────────────────── */
+
+.list { display: flex; flex-direction: column; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border-subtle);
+  transition: background var(--transition-fast);
+}
+.list > li:last-child .row { border-bottom: none; }
+a.row:hover, .rowLink:hover { background: var(--color-bg); }
+
+.rowIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rowBody { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+
+.rowTitle {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowMeta { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.rowMetaUrgent { color: var(--color-accent-hover); font-weight: 600; }
+
+.rowLink { display: flex; flex-direction: column; min-width: 0; flex: 1; border-radius: var(--radius-sm); }
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.checkbox:disabled { cursor: wait; }
+
+.inlineError {
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--font-size-xs);
+  color: var(--color-danger, #B4534B);
+}

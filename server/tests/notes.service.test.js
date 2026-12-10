@@ -96,3 +96,26 @@ test('user B can never see or touch user A records', { skip: SKIP }, async () =>
   assert.equal((await svc.listNotes(B, { search: 'secret' })).total, 0);
   assert.equal((await svc.getNote(A, note.id)).body, 'secret');
 });
+
+test('reminders: nearest first, tick done without "edited", user-scoped', { skip: SKIP }, async () => {
+  const mk = (body, eventDate) => svc.createNote(A, { typeKey: 'reminder', body, eventDate }).then((r) => r.note);
+  const later = await mk('Buy her cheesecake', '2026-12-20');
+  const soon  = await mk('Book the table', '2026-12-10');
+  const past  = await mk('Call the florist', '2026-12-01');
+  await svc.createNote(A, { title: 'not a reminder', body: 'x', eventDate: '2026-12-05' });
+
+  let list = await svc.listReminders(A);
+  assert.deepEqual(list.map((r) => r.id), [past.id, soon.id, later.id]); // overdue first, then nearest
+  assert.deepEqual((await svc.listReminders(A, { from: '2026-12-09' })).map((r) => r.id), [soon.id, later.id]);
+
+  const done = await svc.updateNote(A, soon.id, { completed: true });
+  assert.ok(done.completedAt);
+  assert.equal(done.editedAt, null);                           // ticking is not an edit
+  assert.equal(done.revisionCount, 0);
+  list = await svc.listReminders(A);
+  assert.ok(!list.some((r) => r.id === soon.id));              // done ones leave Quick Reminders
+  assert.ok((await svc.listReminders(A, { includeCompleted: true })).some((r) => r.id === soon.id));
+
+  assert.equal((await svc.listReminders(B)).length, 0);        // user B sees none of A's
+  await assert.rejects(svc.updateNote(B, past.id, { completed: true }), (e) => e.status === 404);
+});

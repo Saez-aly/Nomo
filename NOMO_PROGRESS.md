@@ -1,7 +1,7 @@
 # NOMO — DEVELOPMENT PROGRESS
 
-**Last updated:** 2026-12-09
-**Current phase:** PHASE 3 — Notes (backend complete, frontend not started)
+**Last updated:** 2026-12-10
+**Current phase:** PHASE 3 — Notes (built; awaiting manual check; images = Phase 3C)
 
 ## Session 1 — 2026-12-05
 Objective: 00.2 Documentation + 00.3 Customization markers.
@@ -56,13 +56,31 @@ Cleanup:
 - Rewrote this file and NOMO_CHANGELOG.md (sections had been duplicated);
   updated NOMO_DECISIONS.md statuses and README.md.
 
+## Session 5 — 2026-12-10
+Objective: Phase 3 Notes frontend + reminders (plan v2, decisions D-009).
+
+Completed:
+- Server: Reminder entries (date required, tick done), GET /api/notes/reminders,
+  7 new tests (33/33 pass).
+- Frontend: Notes list (search, type chips, tag filter, load more), editor
+  (6 entry types, embed toolbar, mmddyy date, tags, links, location, X/Esc with
+  discard check, Ctrl+Enter save, per-field errors), note page (Back, edit,
+  delete confirm, reminder checkbox, dated updates, edit history).
+- Dashboard: Notes count, Recent Notes and Quick Reminders on real data.
+- Shared UI pieces in src/components/ui for later phases.
+- Vitest 0.34 + 11 date tests (`npm run test:web`).
+
+Verified: test:server 33/33, test:web 11/11 (PowerShell), tsc clean, build ok,
+all new pages compile on the Vite dev server, /api proxy works.
+Not yet verified: the manual browser checklist (product owner).
+
 ## Phase tracker
 
 | Phase | Status |
 |---|---|
 | 1 — Foundation | COMPLETE |
 | 2 — Design System & Dashboard | COMPLETE (layout; widgets show empty states until their data exists) |
-| 3 — Notes | IN PROGRESS — backend done, frontend not started |
+| 3 — Notes | IN PROGRESS — built; manual check pending; image uploads = Phase 3C |
 | 4 — Foods & Favorites | NOT STARTED |
 | 5 — Gift Ideas | NOT STARTED |
 | 6 — Calendar & Reminders | NOT STARTED |
@@ -79,14 +97,17 @@ Cleanup:
 - Full stack boots (Vite :5173 → proxy → Express :4000 → MongoDB Atlas).
 - Responsive layout shell (desktop sidebar, mobile bottom nav), routing.
 - Notes API, fully tested against the real database.
+- Notes UI: create, read, edit, delete, search, filter, reminders, updates, history.
+- Dashboard Notes count, Recent Notes, Quick Reminders.
 
-## Incomplete / next steps (Phase 3)
-- Notes UI: list, create/edit form, detail view, revision history, replies.
-- Wire Dashboard Recent Notes and Notes card count to /api/notes and
-  /api/notes/summary.
-- src/lib/dates.ts (referenced in server/models/Note.js) not yet created.
-- Attachments (image upload) — schema reserved, API does not accept them yet.
-- Editing replies (needs revisions) — add/delete only for now.
+## Incomplete / next steps
+- Phase 3C: image attachments (needs Cloudinary or S3 account) — button disabled.
+- Editing replies (needs revisions) — add/delete only.
+- Food/Gift/Favorites entries are notes until Phases 4–5 (D-009 C1).
+- Calendar view, times, recurrence, notifications — Phase 6 (reads reminder notes).
+- Entry-type settings screen — Phase 9 (list is in src/config/nomo.ts today).
+- Vitest fails to find tests when run from Git Bash (lowercase c: drive);
+  run `npm run test:web` from PowerShell.
 
 ## Notes
 - src/hooks/useHealth.ts and src/data/health.ts are currently unused (the

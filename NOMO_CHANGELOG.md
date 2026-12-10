@@ -2,6 +2,36 @@
 
 Newest first.
 
+## 2026-12-10 — Session 5 (Phase 3 Notes frontend + reminders)
+
+Added (server):
+
+- Reminder support: REMINDER_TYPE_KEY, Note.completedAt, index
+  {userId, typeKey, eventDate}, reminder validation (date required, no title,
+  `completed` true/false for reminders only), listReminders(), and
+  GET /api/notes/reminders. 7 new tests (33 total).
+
+Added (frontend):
+
+- ApiError in src/lib/apiClient.ts (status + per-field messages; "can't reach
+  server" message).
+- Note types in src/types/records.ts; NOTE_TYPES + limits in src/config/nomo.ts.
+- src/data/notes.ts, src/hooks/useNotes.ts (TanStack Query; every change
+  refreshes all notes views).
+- src/lib/dates.ts (mmddyy parsing, friendly reminder labels) + Vitest tests
+  (`npm run test:web`, Vitest 0.34 to stay on Vite 4).
+- src/components/ui: Button, IconButton, FormField, StatusMessage, SaveStatus.
+- src/components/notes: NoteCard, NoteFilters, TypePicker, EmbedToolbar,
+  DateInput, TagInput, LinksInput, ReplyComposer, ReplyThread, RevisionHistory.
+- Pages: /notes, /notes/new, /notes/:id, /notes/:id/edit.
+
+Changed:
+
+- Dashboard: Notes count, Recent Notes and Quick Reminders use real data.
+- tsconfig.json: only vite/client global types; test files excluded from the
+  app type check (new @types/node is not readable by TypeScript 4.9).
+- package.json: `test:web` script, vitest devDependency.
+
 ## 2026-12-09 — Session 4 (cleanup)
 
 Removed:

@@ -34,8 +34,12 @@ export default function Sidebar() {
 
       {/* ── Logo ──────────────────────────────────────────────────────────── */}
       <div className={styles.logo}>
-        <span className={styles.logoMark}>Nomo</span>
-        <span className={styles.logoTagline}>Get to Nomo.</span>
+        {/* Decorative: the "Nomo" text beside it already names the app. */}
+        <img className={styles.logoIcon} src="/apple-touch-icon.png" alt="" />
+        <div className={styles.logoText}>
+          <span className={styles.logoMark}>Nomo</span>
+          <span className={styles.logoTagline}>Get to Nomo.</span>
+        </div>
       </div>
 
       {/* ── Navigation ────────────────────────────────────────────────────── */}

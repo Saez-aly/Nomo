@@ -5,6 +5,7 @@
 .topBar {
   display: none; /* shown via media query below */
   align-items: center;
+  gap: var(--space-2);
   padding: 0 var(--space-5);
   height: 56px;
   background: var(--color-sidebar);
@@ -12,6 +13,13 @@
   top: 0;
   z-index: 20;
   flex-shrink: 0;
+}
+
+.topBarIcon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
 }
 
 .topBarLogo {

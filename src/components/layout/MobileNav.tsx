@@ -28,6 +28,8 @@ export default function MobileNav() {
     <>
       {/* ── Top bar ───────────────────────────────────────────────────────── */}
       <header className={styles.topBar}>
+        {/* Decorative: the "Nomo" text beside it already names the app. */}
+        <img className={styles.topBarIcon} src="/apple-touch-icon.png" alt="" />
         <span className={styles.topBarLogo}>Nomo</span>
       </header>
 

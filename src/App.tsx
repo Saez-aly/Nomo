@@ -38,6 +38,10 @@ function App() {
         <Route path="/calendar"  element={<ComingSoon />} />
         <Route path="/album"     element={<ComingSoon />} />
         <Route path="/people"    element={<ComingSoon />} />
+        {/* Mobile "Me" tab. [NOMO-CHANGEPOINT] Phase 9: profile + settings page. */}
+        <Route path="/me"        element={<ComingSoon />} />
+        {/* Mobile ☰ → Settings. [NOMO-CHANGEPOINT] Phase 9: real settings page. */}
+        <Route path="/settings"  element={<ComingSoon />} />
         <Route path="*"          element={<ComingSoon />} />
       </Routes>
     </AppShell>

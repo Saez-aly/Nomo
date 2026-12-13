@@ -23,12 +23,7 @@ export const DEFAULT_TYPE_KEY = 'note';
 // which needs no separate title. Must match the nutshell slot in src/config/nomo.ts.
 export const NUTSHELL_TYPE_KEY = 'nutshell';
 
-// [NOMO-CHANGEPOINT] The slot for dated reminders: needs a date, needs no title,
-// and can be ticked complete. Must match the reminder slot in src/config/nomo.ts.
-// [NOMO-DECISION] D-009 (C2): a reminder's date lives ONLY on the note (eventDate).
-// The Phase 6 calendar service reads reminder notes as one of its sources; it
-// must not copy the date into a second collection.
-export const REMINDER_TYPE_KEY = 'reminder';
-
-// [NOMO-CONFIG] How many reminders the dashboard asks for by default / at most.
-export const REMINDER_LIMITS = Object.freeze({ default: 10, max: 50 });
+// [NOMO-DECISION] D-010: reminders are their own records (server/models/Reminder.js),
+// not notes. These keys can never be used as a note type, so a reminder can't
+// sneak back into Notes or Recent Notes.
+export const RESERVED_TYPE_KEYS = Object.freeze(['reminder']);

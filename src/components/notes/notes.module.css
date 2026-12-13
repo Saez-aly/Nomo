@@ -113,7 +113,6 @@
 }
 .noteCard:hover { box-shadow: var(--shadow-md); border-color: var(--color-accent); }
 .noteCard:focus-within { border-color: var(--color-accent); }
-.noteCardDone { opacity: 0.6; }
 
 /* The title link covers the whole card; tags sit above it and stay clickable. */
 .cardLink { color: inherit; }
@@ -142,7 +141,6 @@
   color: var(--color-text-muted);
 }
 .metaItem { display: inline-flex; align-items: center; gap: 4px; }
-.metaUrgent { color: var(--color-accent-hover); font-weight: 600; }
 
 .typeBadge {
   display: inline-flex;
@@ -257,8 +255,6 @@ button.tag:hover, a.tag:hover { border-color: var(--color-accent); color: var(--
 .detailRow svg { color: var(--color-accent); flex-shrink: 0; }
 .detailLink { color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: 2px; }
 
-.doneToggle { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; cursor: pointer; }
-.doneToggle input { width: 18px; height: 18px; accent-color: var(--color-accent); cursor: pointer; }
 
 .section { display: flex; flex-direction: column; gap: var(--space-3); }
 .sectionTitle {

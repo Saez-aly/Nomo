@@ -2,31 +2,36 @@
    Change a value here and it updates everywhere in the application.
    Phase 9 will let users override accent and background tokens per account. */
 
+/* [NOMO-UI] One look on every screen size (desktop reference image,
+   2026-12-12): soft taupe page, warm charcoal bars, ivory cards, Montserrat
+   headings. Phones and desktop differ in layout only, never in palette. */
 :root {
   /* ── Colour palette ───────────────────────────────────────────────────── */
-  --color-bg:              #FAF8F5;   /* Warm cream — page background         */
-  --color-surface:         #FFFFFF;   /* Cards and panels                     */
-  --color-sidebar:         #1C1917;   /* Dark warm charcoal — sidebar         */
-  --color-sidebar-hover:   rgba(255, 255, 255, 0.07);
-  --color-sidebar-active:  rgba(201, 149, 140, 0.18);
+  --color-bg:              #EBE4DF;   /* Soft taupe — page background         */
+  --color-surface:         #F7F3F0;   /* Ivory — cards and panels             */
+  --color-surface-raised:  #FBF8F6;   /* Search box, inputs on the page       */
+  --color-surface-tint:    #F2E9E6;   /* Lower end of the card gradient       */
+  --color-sidebar:         #2E2A27;   /* Warm charcoal — sidebar, mobile bars */
+  --color-sidebar-hover:   rgba(255, 255, 255, 0.06);
+  --color-sidebar-active:  rgba(255, 255, 255, 0.10);
   --color-sidebar-border:  rgba(255, 255, 255, 0.08);
 
-  /* [NOMO-CONFIG] Accent: dusty rose. Change here for a different mood. */
-  --color-accent:          #C9958C;   /* Dusty rose — buttons, active states  */
+  /* [NOMO-CONFIG] Accent: muted pink. Change here for a different mood. */
+  --color-accent:          #CF9B98;   /* Muted pink — hearts, buttons         */
   --color-accent-hover:    #B8827A;   /* Deeper rose — hover                  */
   --color-accent-subtle:   #F5EAE8;   /* Pale rose — icon backgrounds         */
 
-  --color-text-primary:    #1C1917;   /* Headings and body text               */
-  --color-text-secondary:  #78716C;   /* Supporting text                      */
-  --color-text-muted:      #A8A29E;   /* Timestamps, labels, hints            */
+  --color-text-primary:    #2E2A27;   /* Headings and body text               */
+  --color-text-secondary:  #6E6560;   /* Supporting text                      */
+  --color-text-muted:      #9C928C;   /* Timestamps, labels, hints            */
 
-  --color-border:          #E7E5E4;   /* Card and panel borders               */
-  --color-border-subtle:   #F5F5F4;   /* Light dividers                       */
+  --color-border:          #DDD3CD;   /* Card and panel borders, dividers     */
+  --color-border-subtle:   #E6DDD8;   /* Light dividers                       */
 
   /* ── Typography ──────────────────────────────────────────────────────── */
   /* [NOMO-CONFIG] Fonts: loaded from Google Fonts in index.html.           */
   --font-sans:    'Inter', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Playfair Display', Georgia, serif;
+  --font-heading: 'Montserrat', 'Inter', system-ui, sans-serif;
 
   --font-size-xs:   0.75rem;    /*  12px */
   --font-size-sm:   0.875rem;   /*  14px */
@@ -50,8 +55,8 @@
   --space-16: 64px;
 
   /* ── Layout ──────────────────────────────────────────────────────────── */
-  --sidebar-width:  260px;
-  --content-max:    1160px;
+  --sidebar-width:  clamp(168px, 15vw, 232px);   /* desktop and tablet */
+  --content-max:    1440px;
   --mobile-nav-h:   64px;
 
   /* ── Border radii ────────────────────────────────────────────────────── */
@@ -62,11 +67,10 @@
   --radius-full: 9999px;
 
   /* ── Shadows ─────────────────────────────────────────────────────────── */
-  --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.06),
-               0 1px 2px rgba(28, 25, 23, 0.04);
-  --shadow-md: 0 4px 12px rgba(28, 25, 23, 0.08),
-               0 2px 4px  rgba(28, 25, 23, 0.04);
-  --shadow-lg: 0 10px 30px rgba(28, 25, 23, 0.10);
+  --shadow-sm: 0 1px 2px rgba(46, 42, 39, 0.05),
+               0 4px 14px rgba(46, 42, 39, 0.06);
+  --shadow-md: 0 6px 20px rgba(46, 42, 39, 0.10);
+  --shadow-lg: 0 10px 30px rgba(46, 42, 39, 0.12);
 
   /* ── Transitions ─────────────────────────────────────────────────────── */
   --transition-fast: 0.12s ease;

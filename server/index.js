@@ -11,6 +11,7 @@ import { devAuthMiddleware } from './middleware/devAuth.js';
 import { errorHandler }      from './middleware/errorHandler.js';
 import healthRouter          from './routes/health.js';
 import notesRouter           from './routes/notes.js';
+import remindersRouter       from './routes/reminders.js';
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use(devAuthMiddleware);
 
 app.use('/api/health', healthRouter);
 app.use('/api/notes',  notesRouter);   // Phase 3
+app.use('/api/reminders', remindersRouter); // D-010: separate from notes
 
 // [NOMO-CHANGEPOINT] Register new route modules below as phases are completed.
 // Example (Phase 4):  app.use('/api/foods', foodsRouter);

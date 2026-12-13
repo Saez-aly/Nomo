@@ -1,15 +1,16 @@
 // Pure validation for note input. No database access, so it is unit-testable.
 // Messages match the wording agreed for the UI (Phase 3 field table).
-import { NOTE_LIMITS, TYPE_KEY_PATTERN, DEFAULT_TYPE_KEY, NUTSHELL_TYPE_KEY, REMINDER_TYPE_KEY } from '../config/notes.js';
+import { NOTE_LIMITS, TYPE_KEY_PATTERN, DEFAULT_TYPE_KEY, NUTSHELL_TYPE_KEY, RESERVED_TYPE_KEYS } from '../config/notes.js';
 import { HttpError } from '../lib/errors.js';
 import { normalizeTags } from '../lib/tags.js';
+import { isPlainObject, parseIsoDate, cleanClientId } from '../lib/validate.js';
+
+// Re-exported so existing imports keep working.
+export { isPlainObject, cleanClientId };
+export const parseEventDate = parseIsoDate;
 
 const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const collapse = (s) => s.replace(/\s+/g, ' ').trim();
-
-export function isPlainObject(v) {
-  return v !== null && typeof v === 'object' && !Array.isArray(v);
-}
 
 // [NOMO-SECURITY] Only http/https links are stored. Blocks javascript:, data:, file: etc.
 export function validateLink(raw) {
@@ -20,16 +21,6 @@ export function validateLink(raw) {
     if ((url.protocol === 'http:' || url.protocol === 'https:') && url.hostname) return link;
   } catch { /* fall through */ }
   return null;
-}
-
-/** Accepts 'YYYY-MM-DD' only (the client converts MM/DD/YYYY and MMDDYY). */
-export function parseEventDate(raw) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-  if (!m) return null;
-  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const date = new Date(Date.UTC(y, mo - 1, d));
-  const ok = date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d;
-  return ok ? raw : null;
 }
 
 /**
@@ -49,7 +40,8 @@ export function cleanNoteInput(input, { current = null } = {}) {
 
   if (has(input, 'typeKey')) {
     const v = typeof input.typeKey === 'string' ? input.typeKey.trim().toLowerCase() : '';
-    if (TYPE_KEY_PATTERN.test(v)) fields.typeKey = v;
+    if (RESERVED_TYPE_KEYS.includes(v)) errors.typeKey = 'Reminders are added in Quick Reminders, not as notes.';
+    else if (TYPE_KEY_PATTERN.test(v)) fields.typeKey = v;
     else errors.typeKey = 'Choose a valid entry type.';
   } else if (creating) {
     fields.typeKey = DEFAULT_TYPE_KEY;
@@ -116,24 +108,10 @@ export function cleanNoteInput(input, { current = null } = {}) {
   const typeKey = fields.typeKey ?? current?.typeKey;
   const title = fields.title ?? current?.title ?? '';
   const body = fields.body ?? current?.body;
-
-  const eventDate = has(fields, 'eventDate') ? fields.eventDate : current?.eventDate ?? null;
-  const isReminder = typeKey === REMINDER_TYPE_KEY;
-  const titleOptional = typeKey === NUTSHELL_TYPE_KEY || isReminder;
+  const titleOptional = typeKey === NUTSHELL_TYPE_KEY;
 
   if (creating && !has(input, 'body')) errors.body ??= 'Please write something before saving.';
   if (!errors.title && !titleOptional && !title) errors.title = 'Please add a title.';
-  if (!errors.eventDate && isReminder && !eventDate) errors.eventDate = 'Pick a date for this reminder.';
-
-  // Ticking a reminder done. Only reminders can be completed.
-  if (has(input, 'completed')) {
-    if (typeof input.completed !== 'boolean') errors.completed = 'Completed must be true or false.';
-    else if (!isReminder) errors.completed = 'Only reminders can be marked done.';
-    else if (!input.completed) fields.completedAt = null;
-    else if (!current?.completedAt) fields.completedAt = new Date(); // keep the first tick time
-  } else if (!isReminder && current?.completedAt) {
-    fields.completedAt = null; // type changed away from reminder
-  }
   if (!errors.body && typeKey === NUTSHELL_TYPE_KEY && typeof body === 'string' && body.length > NOTE_LIMITS.nutshell) {
     errors.body = `Keep it under ${NOTE_LIMITS.nutshell} characters.`;
   }
@@ -153,9 +131,3 @@ export function cleanReplyInput(input) {
   return { body: input.body.replace(/\r\n/g, '\n') };
 }
 
-/** clientId lets the app retry a create safely (spec 17.4: prevent duplicate submissions). */
-export function cleanClientId(raw) {
-  if (raw == null || raw === '') return undefined;
-  if (typeof raw === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(raw)) return raw;
-  throw new HttpError(400, 'Invalid request.', { clientId: 'Invalid client id.' });
-}

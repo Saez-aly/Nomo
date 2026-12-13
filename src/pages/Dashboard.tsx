@@ -1,25 +1,38 @@
-// [NOMO-UI] Main dashboard page. Replaces StatusPage as the home route.
-// [NOMO-CHANGEPOINT] Phases 3-8: pass real counts to each CategoryCard
+// [NOMO-UI] Main dashboard page.
+// Desktop + tablet (desktop reference image, 2026-12-12), one layout from 769px up:
+//   greeting | search
+//   album picture (hero)          | Upcoming Events
+//   Food · Favorites · Gift ideas · Cycle tracker · Notes
+//   Recent Notes                  | Quick Reminders
+// Mobile: greeting → album box → Quick access → Upcoming Events → Recent Notes → Quick Reminders.
+//   (Same components; Dashboard.module.css places them per screen size.)
+// [NOMO-CHANGEPOINT] Phases 4-8: pass real counts to each CategoryCard
 // once the matching data models and hooks are built.
-import { Utensils, Heart, Gift, Activity, FileText, Images } from 'lucide-react';
+import { Utensils, Heart, Gift, Droplet, FileText } from 'lucide-react';
+import DesktopSearch   from '../components/layout/DesktopSearch';
 import Greeting        from '../components/dashboard/Greeting';
 import CategoryCard    from '../components/dashboard/CategoryCard';
+import AlbumPreview    from '../components/dashboard/AlbumPreview';
 import RecentNotes     from '../components/dashboard/RecentNotes';
 import UpcomingEvents  from '../components/dashboard/UpcomingEvents';
 import QuickReminders  from '../components/dashboard/QuickReminders';
 import { useNotesSummary } from '../hooks/useNotes';
+import { DASHBOARD_IMAGES } from '../config/nomo';
 import styles          from './Dashboard.module.css';
 
 // [NOMO-CONFIG] Category cards shown on the dashboard.
 // count is undefined until the data model for that phase is built.
 // A dash (—) renders instead of a number, which is architecturally honest.
+// unit = word after the number.
+// size (mobile only): 3 small on top, 2 large below.
+// filled = solid icon; image = picture (DASHBOARD_IMAGES in src/config/nomo.ts).
+// (The album is the large picture above these cards on desktop, its own box on mobile.)
 const CATEGORIES = [
-  { label: 'Foods',         icon: Utensils,  to: '/foods'     },
-  { label: 'Her Favorites', icon: Heart,     to: '/favorites' },
-  { label: 'Gift Ideas',    icon: Gift,      to: '/gifts'     },
-  { label: 'Cycle Tracker', icon: Activity,  to: '/cycle'     },
-  { label: 'Notes',         icon: FileText,  to: '/notes'     },
-  { label: 'Album',         icon: Images,    to: '/album'     },
+  { label: 'Foods',         icon: Utensils, to: '/foods',     unit: ['item', 'items'],    size: 'small', image: DASHBOARD_IMAGES.foods },
+  { label: 'Favorites',     icon: Heart,    to: '/favorites', unit: ['item', 'items'],    size: 'small', image: DASHBOARD_IMAGES.favorites, filled: true },
+  { label: 'Gift ideas',    icon: Gift,     to: '/gifts',     unit: ['idea', 'ideas'],    size: 'small', image: DASHBOARD_IMAGES.gifts },
+  { label: 'Cycle tracker', icon: Droplet,  to: '/cycle',                                 size: 'large', image: DASHBOARD_IMAGES.cycle, filled: true },
+  { label: 'Notes',         icon: FileText, to: '/notes',     unit: ['entry', 'entries'], size: 'large', image: DASHBOARD_IMAGES.notes },
 ] as const;
 
 export default function Dashboard() {
@@ -34,11 +47,20 @@ export default function Dashboard() {
   return (
     <div className={styles.page}>
 
-      {/* Greeting + date */}
-      <Greeting />
+      {/* Greeting (+ desktop: search on the right) */}
+      <header className={styles.slotGreeting}>
+        <Greeting />
+        <DesktopSearch />
+      </header>
 
-      {/* Six category cards */}
-      <section className={styles.categorySection} aria-label="Categories">
+      {/* Album: hero picture on desktop, photo box on mobile */}
+      <div className={styles.slotAlbum}><AlbumPreview /></div>
+
+      <div className={styles.slotEvents}><UpcomingEvents /></div>
+
+      {/* Category cards ("Quick access" on mobile) */}
+      <section className={styles.categorySection} aria-labelledby="quick-access">
+        <h2 id="quick-access" className={styles.sectionLabel}>Quick access</h2>
         <div className={styles.categoryGrid}>
           {CATEGORIES.map((cat) => (
             <CategoryCard key={cat.label} {...cat} count={counts[cat.to]} />
@@ -46,14 +68,8 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Three info panels */}
-      <section className={styles.panels} aria-label="Dashboard panels">
-        <RecentNotes />
-        <div className={styles.sideStack}>
-          <UpcomingEvents />
-          <QuickReminders />
-        </div>
-      </section>
+      <div className={styles.slotRecent}><RecentNotes /></div>
+      <div className={styles.slotReminders}><QuickReminders /></div>
 
     </div>
   );

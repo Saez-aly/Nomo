@@ -10,12 +10,10 @@ export type EmbedKind = 'link' | 'location' | 'date';
 interface Props {
   open: Record<EmbedKind, boolean>;
   onToggle: (kind: EmbedKind) => void;
-  /** Reminders always show the date, so its button is locked on. */
-  dateLocked?: boolean;
   end?: ReactNode;
 }
 
-export default function EmbedToolbar({ open, onToggle, dateLocked, end }: Props) {
+export default function EmbedToolbar({ open, onToggle, end }: Props) {
   return (
     <div className={styles.toolbar} role="toolbar" aria-label="Add to this entry">
       {/* [NOMO-TODO] Phase 3C (D-009 C3): image upload needs Cloudinary or S3.
@@ -23,8 +21,8 @@ export default function EmbedToolbar({ open, onToggle, dateLocked, end }: Props)
       <IconButton icon={ImageIcon} label="Add image" title="Images coming soon" size="sm" disabled />
       <IconButton icon={Link2} label={open.link ? 'Remove links' : 'Add link'} size="sm" active={open.link} onClick={() => onToggle('link')} />
       <IconButton icon={MapPin} label={open.location ? 'Remove location' : 'Add location'} size="sm" active={open.location} onClick={() => onToggle('location')} />
-      <IconButton icon={CalendarDays} label={dateLocked ? 'Date (required for reminders)' : open.date ? 'Remove date' : 'Add date'}
-        size="sm" active={open.date} disabled={dateLocked} onClick={() => onToggle('date')} />
+      <IconButton icon={CalendarDays} label={open.date ? 'Remove date' : 'Add date'}
+        size="sm" active={open.date} onClick={() => onToggle('date')} />
       <span className={styles.toolbarSpacer} />
       {end}
     </div>

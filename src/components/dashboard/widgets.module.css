@@ -12,9 +12,9 @@
 .greetingHeading {
   font-family: var(--font-heading);
   font-size: var(--font-size-4xl);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-primary);
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
   margin: 0;
   line-height: 1.1;
 }
@@ -25,8 +25,29 @@
   margin: 0;
 }
 
+.greetingSub {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+/* Desktop and mobile versions of the same text (Greeting.tsx). */
+.desktopOnly { display: none; }
+
 @media (max-width: 768px) {
-  .greetingHeading { font-size: var(--font-size-3xl); }
+  /* One line on every phone (part of the crop math): 21px at 320px wide, 26px from ~390px.
+     Montserrat runs wider than a serif, hence the smaller size; the fixed 31px line
+     keeps the greeting 56px tall (heading 31 + gap 4 + date 21). */
+  .greetingHeading { font-size: clamp(21px, 6.6vw, 26px); line-height: 31px; white-space: nowrap; }
+}
+
+@media (min-width: 769px) {
+  .mobileOnly  { display: none; }
+  .desktopOnly { display: inline; }
+  p.desktopOnly { display: block; }
+
+  .greeting { gap: 2px; min-width: 0; }
+  .greetingHeading { font-size: clamp(1.75rem, 2.4vw, 2.375rem); }
 }
 
 /* ── Panel wrapper ────────────────────────────────────────────────────────── */
@@ -169,3 +190,141 @@ a.row:hover, .rowLink:hover { background: var(--color-bg); }
   font-size: var(--font-size-xs);
   color: var(--color-danger, #B4534B);
 }
+
+.panelLinkArrow { display: inline-flex; align-items: center; gap: 3px; }
+
+/* A <button> that looks like the header / empty-state links. */
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.linkButton:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+/* ── Quick Reminders: inline add form + delete confirm ───────────────────── */
+
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-bg);
+}
+
+.addInput {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.addInput:focus { outline: none; border-color: var(--color-accent); }
+.addInput[aria-invalid] { border-color: var(--color-danger, #B4534B); }
+
+.addError { margin: 0; font-size: var(--font-size-xs); color: var(--color-danger, #B4534B); }
+
+.addActions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+
+.confirmRow { background: var(--color-bg); }
+.confirmText {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Album box (mobile dashboard) ─────────────────────────────────────────── */
+
+.album {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  /* [NOMO-UI] Flexible height: the album absorbs the phone's height so the
+     screen edge lands mid-way into Upcoming Events on most phones.
+     612px = everything else above the cut (see Dashboard.module.css). */
+  height: clamp(104px, calc(100vh - 612px), 240px);
+  height: clamp(104px, calc(100svh - 612px - env(safe-area-inset-bottom, 0px)), 240px);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-text-muted);   /* an empty slot waiting for photos */
+  text-align: center;
+  padding: var(--space-3);
+  overflow: hidden;
+}
+.album:hover { border-color: var(--color-accent); }
+
+/* ── Upcoming Events on mobile (fixed header, tall body: the crop lands in it) ── */
+@media (max-width: 768px) {
+  .eventsPanel .panelHeader { height: 54px; padding-top: 0; padding-bottom: 0; }
+  .eventsBody { min-height: 200px; }
+  .eventsPanel .empty {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    gap: var(--space-3);
+    padding: var(--space-5);
+  }
+  .eventsPanel .emptyIcon { margin: 0; flex-shrink: 0; }
+  .emptyTextGroup { display: flex; flex-direction: column; gap: 2px; }
+}
+.album:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* A picture is set (DASHBOARD_IMAGES.hero): it fills the box. */
+.albumPhoto { padding: 0; border: none; }
+.albumImg { width: 100%; height: 100%; object-fit: cover; }
+
+/* Desktop and tablet: the album is the large hero picture beside Upcoming
+   Events, and the grid sets its height (phones: the flexible height above). */
+@media (min-width: 769px) {
+  .album { height: auto; min-height: 100%; }
+}
+.albumPhoto:hover .albumImg { transform: scale(1.02); }
+.albumImg { transition: transform var(--transition-slow); }
+
+/* ── One panel look on every screen (desktop reference image) ────────────────
+   Soft ivory cards, no hard outline, inset dividers, Montserrat titles. */
+.panel { border-color: rgba(255, 255, 255, 0.7); }
+.panelHeader {
+  margin: 0 var(--space-5);
+  padding: var(--space-4) 0 var(--space-3);
+  border-bottom-color: var(--color-border);
+  /* Narrow columns (tablet): "View all" moves under the title instead of overflowing. */
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+}
+.panelTitle {
+  font-family: var(--font-heading);
+  font-size: clamp(0.875rem, 1.05vw, 1rem);
+  white-space: nowrap;
+}
+.panelIcon { display: none; }
+.panelLink { color: var(--color-text-secondary); font-weight: 500; white-space: nowrap; }
+
+.row {
+  margin: 0 var(--space-5);
+  padding: var(--space-3) 0;
+  border-bottom-color: var(--color-border);
+}
+a.row:hover, .rowLink:hover { background: none; }
+a.row:hover .rowTitle { color: var(--color-accent-hover); }
+.confirmRow { margin: 0; padding-inline: var(--space-5); }
+
+.rowIcon { width: 20px; height: 20px; background: none; color: var(--color-accent); }
+.rowTitle { font-weight: 600; color: var(--color-text-secondary); }
+.checkbox { accent-color: var(--color-text-primary); }
+
+.albumIcon { color: var(--color-accent-hover); margin-bottom: var(--space-1); width: 24px; height: 24px; stroke-width: 1.5; }
+.albumTitle { font-family: var(--font-heading); font-size: var(--font-size-lg); font-weight: 600; line-height: 1.2; }
+.albumHint { font-size: var(--font-size-xs); color: var(--color-text-muted); }

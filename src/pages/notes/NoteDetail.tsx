@@ -1,13 +1,13 @@
-// /notes/:id — read a note, tick a reminder, see edit history, add dated
+// /notes/:id — read a note, see edit history, add dated
 // updates, edit or delete (with confirm).
 // [NOMO-SECURITY] All note text is rendered as plain text; links open in a new
 // tab with rel="noopener noreferrer" (the server already allows only http/https).
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, History, Link2, MapPin, Pencil, Trash2 } from 'lucide-react';
-import { useDeleteNote, useNote, useToggleReminder } from '../../hooks/useNotes';
+import { useDeleteNote, useNote } from '../../hooks/useNotes';
 import { getNoteType } from '../../config/nomo';
-import { formatDateTime, formatDay, friendlyDate } from '../../lib/dates';
+import { formatDateTime, formatDay } from '../../lib/dates';
 import { ApiError } from '../../lib/apiClient';
 import ReplyThread from '../../components/notes/ReplyThread';
 import RevisionHistory from '../../components/notes/RevisionHistory';
@@ -24,7 +24,6 @@ export default function NoteDetail() {
   const location = useLocation();
   const { data: note, isLoading, isError, error, refetch } = useNote(id);
   const remove = useDeleteNote();
-  const toggle = useToggleReminder();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
 
@@ -70,8 +69,6 @@ export default function NoteDetail() {
 
   const type = getNoteType(note.typeKey);
   const Icon = type.icon;
-  const isReminder = type.behavior === 'reminder';
-  const done = !!note.completedAt;
 
   return (
     <div className={styles.page}>
@@ -106,17 +103,8 @@ export default function NoteDetail() {
         {(note.eventDate || note.location || note.links.length > 0) && (
           <div className={styles.details}>
             {note.eventDate && (
-              isReminder ? (
-                <label className={styles.doneToggle}>
-                  <input type="checkbox" checked={done} disabled={toggle.isPending}
-                    onChange={() => toggle.mutate({ id: note.id, completed: !done })} />
-                  {done ? 'Done' : 'Mark done'} · {friendlyDate(note.eventDate)} ({formatDay(note.eventDate)})
-                </label>
-              ) : (
-                <span className={styles.detailRow}><CalendarDays size={15} aria-hidden="true" />{formatDay(note.eventDate, new Date(0))}</span>
-              )
+              <span className={styles.detailRow}><CalendarDays size={15} aria-hidden="true" />{formatDay(note.eventDate, new Date(0))}</span>
             )}
-            {toggle.isError && <span className={ui.error} role="alert">Couldn't update: {toggle.error.message}</span>}
             {note.location && <span className={styles.detailRow}><MapPin size={15} aria-hidden="true" />{note.location}</span>}
             {note.links.map((href) => (
               <span key={href} className={styles.detailRow}>

@@ -28,7 +28,7 @@ export interface NoteRecord {
   id: string;
   typeKey: string;
   title: string;
-  /** Title, or the start of the text for types without a title (Nutshell, Reminder). */
+  /** Title, or the start of the text for types without a title (Nutshell). */
   displayTitle: string;
   originalTitle: string;
   originalText: string;
@@ -36,14 +36,12 @@ export interface NoteRecord {
   tags: string[];
   links: string[];
   location: string;
-  /** 'YYYY-MM-DD' (no time zone) or null. Reminders always have one. */
+  /** 'YYYY-MM-DD' (no time zone) or null. */
   eventDate: string | null;
   attachments: unknown[];   // [NOMO-TODO] Phase 3C: typed once uploads exist.
   relatedRefs: RecordRef[];
   lastActivityAt: string;
   editedAt: string | null;
-  /** Reminders only: when it was ticked done. */
-  completedAt: string | null;
   createdAt: string;
   updatedAt: string;
   replyCount?: number;
@@ -91,7 +89,6 @@ export interface NoteInput {
   links?: string[];
   location?: string;
   eventDate?: string | null;
-  completed?: boolean;
   clientId?: string;
 }
 
@@ -99,4 +96,24 @@ export interface NotesFilter {
   search?: string;
   typeKey?: string;
   tag?: string;
+}
+
+// ── Reminders (D-010: separate from notes) ───────────────────────────────────
+// Shape mirrors toReminderDto() in server/services/remindersService.js.
+
+export interface Reminder {
+  id: string;
+  text: string;
+  /** 'YYYY-MM-DD' (no time zone). */
+  date: string;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReminderInput {
+  text?: string;
+  date?: string;
+  completed?: boolean;
+  clientId?: string;
 }

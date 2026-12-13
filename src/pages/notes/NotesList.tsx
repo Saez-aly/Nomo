@@ -1,6 +1,6 @@
 // /notes — all entries (replies never appear here), with search, type and tag
 // filters kept in the URL, and "Load more".
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Plus, FileText, SearchX } from 'lucide-react';
 import { useNotesList } from '../../hooks/useNotes';
 import NoteFilters from '../../components/notes/NoteFilters';
@@ -12,6 +12,9 @@ import ui from '../../components/ui/ui.module.css';
 
 export default function NotesList() {
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  // The mobile Search tab sends { focusSearch: true }; location.key changes on every tap.
+  const focusKey = (location.state as { focusSearch?: boolean } | null)?.focusSearch ? location.key : undefined;
   const search = params.get('search') ?? '';
   const typeKey = params.get('type') ?? '';
   const tag = params.get('tag') ?? '';
@@ -49,7 +52,7 @@ export default function NotesList() {
         </Link>
       </header>
 
-      <NoteFilters search={search} typeKey={typeKey} tag={tag} onChange={setFilters} />
+      <NoteFilters search={search} typeKey={typeKey} tag={tag} onChange={setFilters} focusKey={focusKey} />
 
       {isLoading ? (
         <StatusMessage kind="loading" title="Loading notes…" />

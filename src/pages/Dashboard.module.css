@@ -1,59 +1,90 @@
 /* Dashboard page layout */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
+/* "Quick access" heading: read by screen readers, not shown. */
+.sectionLabel {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
-/* ── Category cards grid ──────────────────────────────────────────────────── */
+/* ── Desktop and tablet: one layout from 769px to wide screens ────────────────
+   Desktop reference image (2026-12-12). Columns 3fr | 1fr | 2fr give:
+     hero  = 3+1 (two thirds)   events    = 2 (one third)
+     notes = 3   (one half)     reminders = 1+2 (one half)
+   Everything scales with the window; nothing stacks until the phone layout. */
 
-.categorySection { /* wrapper for accessibility label */ }
+.page {
+  display: grid;
+  grid-template-columns: 3fr 1fr 2fr;
+  grid-template-areas:
+    "greeting  greeting  greeting"
+    "album     album     events"
+    "cards     cards     cards"
+    "recent    reminders reminders";
+  gap: clamp(var(--space-4), 1.6vw, var(--space-6));
+}
+
+.slotGreeting {
+  grid-area: greeting;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.slotAlbum     { grid-area: album; display: flex; min-height: clamp(180px, 15vw, 280px); }
+.slotAlbum > * { flex: 1; }
+.slotEvents    { grid-area: events;    min-width: 0; }
+.categorySection { grid-area: cards;   min-width: 0; }
+.slotRecent    { grid-area: recent;    min-width: 0; }
+.slotReminders { grid-area: reminders; min-width: 0; }
+
+/* Panels in the same row end at the same height. */
+.slotEvents > *, .slotRecent > *, .slotReminders > * { height: 100%; }
 
 .categoryGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(var(--space-3), 1.2vw, var(--space-5));
 }
 
-/* ── Bottom panels ────────────────────────────────────────────────────────── */
+/* Mobile — one column in this order (product owner reference image):
+   greeting → album → quick access → upcoming events → recent notes → quick reminders.
 
-.panels {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: var(--space-5);
-  align-items: start;
-}
-
-.sideStack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-/* ── Responsive breakpoints ───────────────────────────────────────────────── */
-
-/* Tablet — side panel drops below RecentNotes */
-@media (max-width: 1024px) {
-  .panels {
-    grid-template-columns: 1fr;
-  }
-  .sideStack {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* Mobile — 2-column category grid, stacked panels */
+   [NOMO-UI] INTENTIONAL CROP. The screen edge (just above the 64px bottom bar)
+   should slice through the EMPTY lower body of the Upcoming Events card —
+   never through text or a button, and never as a thin sliver.
+   Everything above the cut has a fixed height except the album box, which
+   stretches with the phone's height (widgets.module.css) to absorb the difference:
+     top bar 56 + padding 20                     76
+     greeting 56 + gap 16                        72
+     album A + gap 16                        A + 16
+     small cards 96 + gap 10                    106
+     large cards 112 + gap 16                   128
+     Upcoming header 54 + ~96px of its body     150
+     bottom bar                                  64
+     total = A + 612 = screen height  →  A = screen − 612 (min 104, max 240)
+   Results: 844px → body ~96 of 200 shown · 812px → ~96 · 700px → ~80 · 667px → ~47.
+   Change any height in CategoryCard.module.css / widgets.module.css → redo this sum. */
 @media (max-width: 768px) {
-  .page { gap: var(--space-6); }
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .slotGreeting   { order: 1; display: block; }
+  .slotAlbum      { order: 2; display: block; min-height: 0; }
+  .categorySection{ order: 3; }
+  .slotEvents     { order: 4; }
+  .slotRecent     { order: 5; }
+  .slotReminders  { order: 6; }
+
+  .slotEvents > *, .slotRecent > *, .slotReminders > * { height: auto; }
 
   .categoryGrid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-3);
-  }
-
-  .sideStack {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
   }
 }

@@ -35,7 +35,7 @@ interface Form {
 
 const emptyForm = (typeKey: string): Form => ({
   typeKey, title: '', body: '', tags: [], links: [], location: '', dateText: '',
-  open: { link: false, location: false, date: getNoteType(typeKey).behavior === 'reminder' },
+  open: { link: false, location: false, date: false },
 });
 
 const fromNote = (n: NoteRecord): Form => ({
@@ -128,7 +128,6 @@ export default function NoteEditor() {
   if (!form) return null;
 
   const type = getNoteType(form.typeKey);
-  const isReminder = type.behavior === 'reminder';
   const isNutshell = type.behavior === 'nutshell';
   const hasTitle = type.behavior === 'note';
 
@@ -142,8 +141,7 @@ export default function NoteEditor() {
   };
 
   function setType(key: string) {
-    const reminder = getNoteType(key).behavior === 'reminder';
-    set({ typeKey: key, open: { ...form!.open, date: reminder || form!.open.date } });
+    set({ typeKey: key });
   }
 
   function toggle(kind: EmbedKind) {
@@ -159,7 +157,7 @@ export default function NoteEditor() {
     e?.preventDefault();
     if (!form || save.isPending) return;
     const f = form;
-    const showDate = f.open.date || isReminder;
+    const showDate = f.open.date;
     const iso = f.dateText.trim() ? parseDateInput(f.dateText) : null;
 
     const local: Record<string, string> = {};
@@ -167,7 +165,6 @@ export default function NoteEditor() {
     if (hasTitle && !f.title.trim()) local.title = 'Please add a title.';
     if (isNutshell && f.body.length > NOTE_LIMITS.nutshell) local.body = `Keep it under ${NOTE_LIMITS.nutshell} characters.`;
     if (showDate && f.dateText.trim() && !iso) local.eventDate = "That date isn't valid. Try 120826 or 12/08/2026.";
-    if (isReminder && !f.dateText.trim()) local.eventDate = 'Pick a date for this reminder.';
     setLocalErrors(local);
     if (Object.keys(local).length) return;
 
@@ -247,29 +244,29 @@ export default function NoteEditor() {
           </FormField>
         )}
 
-        <FormField id={bodyId} label={isReminder ? 'What to do' : 'Text'} hideLabel error={errors.body}
+        <FormField id={bodyId} label="Text" hideLabel error={errors.body}
           count={showCounter ? { used: form.body.length, max: bodyMax } : undefined}>
           <textarea
             id={bodyId}
             className={inputClass(errors.body, styles.bodyInput)}
-            placeholder={isReminder ? 'e.g. Buy her cheesecake' : `${type.hint}…`}
+            placeholder={`${type.hint}…`}
             value={form.body}
             onChange={(e) => set({ body: e.target.value })}
             aria-describedby={describedBy(bodyId)}
             aria-invalid={!!errors.body || undefined}
             autoFocus={!editing && !hasTitle}
-            rows={isNutshell || isReminder ? 3 : 8}
+            rows={isNutshell ? 3 : 8}
           />
         </FormField>
 
-        {(form.open.date || isReminder) && (
+        {form.open.date && (
           <div className={styles.embedRow}>
             <div className={styles.grow}>
               <DateInput value={form.dateText} onChange={(t) => set({ dateText: t })}
-                error={errors.eventDate} label={isReminder ? 'Reminder date' : 'Date'}
-                autoFocus={form.open.date && !form.dateText && !isReminder} />
+                error={errors.eventDate} label="Date"
+                autoFocus={!form.dateText} />
             </div>
-            {!isReminder && <IconButton icon={X} label="Remove date" size="sm" className={styles.embedRemove} onClick={() => toggle('date')} />}
+            <IconButton icon={X} label="Remove date" size="sm" className={styles.embedRemove} onClick={() => toggle('date')} />
           </div>
         )}
 
@@ -300,7 +297,7 @@ export default function NoteEditor() {
 
         <TagInput value={form.tags} onChange={(tags) => set({ tags })} error={errors.tags} />
 
-        <EmbedToolbar open={{ ...form.open, date: form.open.date || isReminder }} onToggle={toggle} dateLocked={isReminder} />
+        <EmbedToolbar open={form.open} onToggle={toggle} />
 
         {errors.clientId && <p className={ui.error}>{errors.clientId}</p>}
 

@@ -23,7 +23,9 @@ function query(params: Record<string, string | number | boolean | undefined>): s
 
 const enc = encodeURIComponent;
 
-export function fetchNotes(filter: NotesFilter & { page?: number; limit?: number } = {}): Promise<NotesPage> {
+export function fetchNotes(
+  filter: NotesFilter & { page?: number; limit?: number } = {},
+): Promise<NotesPage> {
   const { search, typeKey, tag, page = 1, limit = NOTES_PAGE_SIZE } = filter;
   return unwrap(apiGet<Envelope<NotesPage>>(`/notes${query({ search, typeKey, tag, page, limit })}`));
 }
@@ -34,10 +36,6 @@ export function fetchNote(id: string): Promise<NoteRecord> {
 
 export function fetchNotesSummary(): Promise<NotesSummary> {
   return unwrap(apiGet<Envelope<NotesSummary>>('/notes/summary'));
-}
-
-export function fetchReminders(opts: { limit?: number; includeCompleted?: boolean } = {}): Promise<NoteRecord[]> {
-  return unwrap(apiGet<Envelope<NoteRecord[]>>(`/notes/reminders${query(opts)}`));
 }
 
 export function fetchReplies(noteId: string): Promise<NoteReply[]> {

@@ -3,7 +3,7 @@
 // any note change (all notes queries share the 'notes' key).
 // [NOMO-TODO] Phase 3C: show the first image as a thumbnail when a note has one.
 import { Link } from 'react-router-dom';
-import { FileText } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { useRecentNotes } from '../../hooks/useNotes';
 import { RECENT_NOTES_LIMIT, getNoteType } from '../../config/nomo';
 import { timeAgo } from '../../lib/dates';
@@ -20,7 +20,11 @@ export default function RecentNotes() {
           <FileText size={15} className={styles.panelIcon} aria-hidden="true" />
           Recent Notes
         </h2>
-        {!!notes?.length && <Link to="/notes" className={styles.panelLink}>View all</Link>}
+        {!!notes?.length && (
+          <Link to="/notes" className={`${styles.panelLink} ${styles.panelLinkArrow}`}>
+            View all <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       {isLoading ? (

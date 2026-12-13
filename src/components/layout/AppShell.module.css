@@ -15,7 +15,8 @@
 
 .content {
   flex: 1;
-  padding: var(--space-8) var(--space-8);
+  /* Scales from tablet to wide screen (desktop reference image). */
+  padding: var(--space-6) clamp(var(--space-5), 3vw, var(--space-10));
   max-width: var(--content-max);
   width: 100%;
   margin: 0 auto;

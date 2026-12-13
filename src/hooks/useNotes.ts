@@ -1,19 +1,18 @@
 // Notes hooks (TanStack Query). Components use these, never the data functions directly.
 // [NOMO-DECISION] Spec 03.3 / 15.3: every notes query key starts with 'notes'.
 // After ANY change we invalidate ['notes'], so the list, the note page, Recent
-// Notes, Quick Reminders and the dashboard count all refresh by themselves.
+// Notes and the dashboard count all refresh by themselves.
 import {
   useQuery, useInfiniteQuery, useMutation, useQueryClient, keepPreviousData,
 } from '@tanstack/react-query';
 import * as api from '../data/notes';
-import type { NoteInput, NoteRecord, NotesFilter } from '../types/records';
+import type { NoteInput, NotesFilter } from '../types/records';
 
 export const noteKeys = {
   all:       ['notes'] as const,
   list:      (f: NotesFilter) => ['notes', 'list', f] as const,
   recent:    (n: number) => ['notes', 'recent', n] as const,
   summary:   () => ['notes', 'summary'] as const,
-  reminders: (n: number) => ['notes', 'reminders', n] as const,
   detail:    (id: string) => ['notes', 'detail', id] as const,
   replies:   (id: string) => ['notes', 'replies', id] as const,
   revisions: (id: string) => ['notes', 'revisions', id] as const,
@@ -33,6 +32,7 @@ export function useNotesList(filter: NotesFilter) {
   });
 }
 
+/** Dashboard Recent Notes: newest entries. Reminders are separate records (D-010), so never here. */
 export function useRecentNotes(limit: number) {
   return useQuery({
     queryKey: noteKeys.recent(limit),
@@ -42,10 +42,6 @@ export function useRecentNotes(limit: number) {
 
 export function useNotesSummary() {
   return useQuery({ queryKey: noteKeys.summary(), queryFn: api.fetchNotesSummary });
-}
-
-export function useReminders(limit: number) {
-  return useQuery({ queryKey: noteKeys.reminders(limit), queryFn: () => api.fetchReminders({ limit }) });
 }
 
 export function useNote(id: string | undefined) {
@@ -100,19 +96,6 @@ export function useUpdateNote(id: string) {
     mutationFn: (input: NoteInput) => api.updateNote(id, input),
     onSuccess: (note) => {
       qc.setQueryData(noteKeys.detail(id), note);
-      return invalidate();
-    },
-  });
-}
-
-/** Tick / untick a reminder. Works from the dashboard and from the note page. */
-export function useToggleReminder() {
-  const qc = useQueryClient();
-  const invalidate = useInvalidateNotes();
-  return useMutation({
-    mutationFn: ({ id, completed }: { id: string; completed: boolean }) => api.updateNote(id, { completed }),
-    onSuccess: (note: NoteRecord) => {
-      qc.setQueryData(noteKeys.detail(note.id), note);
       return invalidate();
     },
   });

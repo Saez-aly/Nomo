@@ -1,12 +1,21 @@
 /* Category card — links to a section of the app */
 
+/* ── Desktop and tablet (desktop reference image; phones: smaller, see below) ──
+   Name, count and arrow on the left; a picture fades in from the right.
+   Text sits above the picture (z-index) so long names stay readable. */
+
 .card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: clamp(112px, 9vw, 136px);
+  padding: var(--space-4) clamp(var(--space-3), 1.1vw, var(--space-5));
+  background: linear-gradient(160deg, var(--color-surface) 0%, var(--color-surface-tint) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   text-decoration: none;
@@ -26,36 +35,106 @@
   transform: translateY(0);
 }
 
+.card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
 .iconWrap {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-subtle);
   display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
+  z-index: 1;
 }
 
-.icon {
-  color: var(--color-accent);
-}
+.icon { color: var(--color-text-primary); }
 
 .body {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;   /* name above the count */
   gap: 2px;
-}
-
-.count {
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
-  color: var(--color-text-primary);
-  line-height: 1;
+  z-index: 1;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .label {
-  font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: clamp(0.9375rem, 1.25vw, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  text-shadow: 0 0 8px var(--color-surface);   /* stays readable over a picture */
+}
+
+.count {
+  font-size: clamp(0.75rem, 0.85vw, 0.875rem);
+  font-weight: 400;
   color: var(--color-text-secondary);
+  text-transform: capitalize;
+}
+
+.unit { display: inline; }
+
+.arrow {
+  margin-top: auto;
+  color: var(--color-text-secondary);
+  z-index: 1;
+  transition: transform var(--transition-base);
+}
+.card:hover .arrow { transform: translateX(3px); }
+
+/* Picture: right side, fading into the card on its left edge. */
+.art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%);
+          mask-image: linear-gradient(to right, transparent 0%, #000 40%);
+  pointer-events: none;
+}
+
+/* No picture yet: a large, faint drawing of the card's icon. */
+.artPlaceholder {
+  top: auto;
+  bottom: -14%;
+  right: -8%;
+  width: 52%;
+  height: auto;
+  aspect-ratio: 1;
+  color: var(--color-accent);
+  opacity: 0.22;
+  -webkit-mask-image: none;
+          mask-image: none;
+}
+
+/* ── Mobile "Quick access" ───────────────────────────────────────────────── */
+/* Same look as desktop (ivory card, dark icon, Montserrat name, left-aligned),
+   just smaller: small (Foods, Favorites, Gift ideas) = top row of 3,
+   large (Cycle tracker, Notes) = bottom row of 2 with the faint drawing.
+   No arrow: there is no room for it. Fixed heights: part of the crop math in
+   Dashboard.module.css. */
+@media (max-width: 768px) {
+  .card {
+    gap: 6px;
+    min-height: 0;
+    padding: var(--space-3);
+    box-shadow: var(--shadow-sm);
+  }
+  .card:hover { transform: none; }
+  .arrow { display: none; }
+
+  .icon { stroke-width: 1.75; }
+  .label { font-size: 13px; text-shadow: none; }
+  .count { font-size: var(--font-size-xs); line-height: 1.4; }
+
+  /* Small — 96px, no drawing */
+  .small { grid-column: span 2; height: 96px; }
+  .small .icon { width: 22px; height: 22px; }
+  .small .art { display: none; }
+
+  /* Large — 112px */
+  .large { grid-column: span 3; height: 112px; }
+  .large .icon { width: 26px; height: 26px; }
+  .large .label { font-size: var(--font-size-sm); }
+  .large .artPlaceholder { width: 46%; bottom: -16%; }
 }

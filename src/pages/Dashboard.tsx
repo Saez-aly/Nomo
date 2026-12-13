@@ -6,8 +6,8 @@
 //   Recent Notes                  | Quick Reminders
 // Mobile: greeting → album box → Quick access → Upcoming Events → Recent Notes → Quick Reminders.
 //   (Same components; Dashboard.module.css places them per screen size.)
-// [NOMO-CHANGEPOINT] Phases 4-8: pass real counts to each CategoryCard
-// once the matching data models and hooks are built.
+// [NOMO-CHANGEPOINT] Phases 5-8: pass real counts to each CategoryCard
+// once the matching data models and hooks are built (Notes, Foods, Favorites done).
 import { Utensils, Heart, Gift, Droplet, FileText } from 'lucide-react';
 import DesktopSearch   from '../components/layout/DesktopSearch';
 import Greeting        from '../components/dashboard/Greeting';
@@ -17,6 +17,8 @@ import RecentNotes     from '../components/dashboard/RecentNotes';
 import UpcomingEvents  from '../components/dashboard/UpcomingEvents';
 import QuickReminders  from '../components/dashboard/QuickReminders';
 import { useNotesSummary } from '../hooks/useNotes';
+import { useFoodsSummary } from '../hooks/useFoods';
+import { useFavoritesSummary } from '../hooks/useFavorites';
 import { DASHBOARD_IMAGES } from '../config/nomo';
 import styles          from './Dashboard.module.css';
 
@@ -39,9 +41,13 @@ export default function Dashboard() {
   // Spec 03.3: counts come from the records, never stored separately.
   // Shows — while loading or if the server is unreachable.
   const { data: notesSummary } = useNotesSummary();
+  const { data: foodsSummary } = useFoodsSummary();
+  const { data: favoritesSummary } = useFavoritesSummary();
   const counts: Record<string, number | undefined> = {
-    '/notes': notesSummary?.total,
-    // [NOMO-CHANGEPOINT] Phases 4–8: add '/foods', '/gifts', … counts here.
+    '/notes':     notesSummary?.total,
+    '/foods':     foodsSummary?.total,
+    '/favorites': favoritesSummary?.total,
+    // [NOMO-CHANGEPOINT] Phases 5–8: add '/gifts', … counts here.
   };
 
   return (

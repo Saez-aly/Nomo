@@ -62,6 +62,11 @@ export function apiPost<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, json('POST', body));
 }
 
+/** Sends raw bytes (a picture), not JSON. */
+export function apiPostBlob<T>(path: string, blob: Blob): Promise<T> {
+  return request<T>(path, { method: 'POST', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob });
+}
+
 export function apiPatch<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, json('PATCH', body));
 }

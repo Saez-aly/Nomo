@@ -4,6 +4,7 @@ import { Router } from 'express';
 import { asyncHandler } from '../lib/asyncHandler.js';
 import { notFound } from '../lib/errors.js';
 import * as notes from '../services/notesService.js';
+import { listLinkedToNote } from '../services/linksService.js';
 
 const router = Router();
 const OBJECT_ID = /^[a-f\d]{24}$/i;
@@ -62,6 +63,11 @@ router.delete('/:id/replies/:replyId', asyncHandler(async (req, res) => {
 
 router.get('/:id/revisions', asyncHandler(async (req, res) => {
   res.json({ ok: true, data: await notes.listRevisions(uid(req), req.params.id) });
+}));
+
+// Phase 4 (spec 15): foods and favorites made from this note.
+router.get('/:id/linked', asyncHandler(async (req, res) => {
+  res.json({ ok: true, data: await listLinkedToNote(uid(req), req.params.id) });
 }));
 
 export default router;

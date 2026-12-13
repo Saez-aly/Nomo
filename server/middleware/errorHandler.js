@@ -13,7 +13,10 @@ export function errorHandler(err, req, res, _next) {
   let message = err.message ?? 'Internal server error';
   let fields  = err.fields;
 
-  if (err.type === 'entity.parse.failed') {
+  if (err.type === 'entity.too.large') {
+    status = 413;
+    message = 'That is too big to send.';
+  } else if (err.type === 'entity.parse.failed') {
     status = 400;
     message = 'Request body is not valid JSON.';
   } else if (err.name === 'ValidationError' && err.errors) {

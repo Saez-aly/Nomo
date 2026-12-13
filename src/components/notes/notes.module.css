@@ -175,6 +175,9 @@ button.tag:hover, a.tag:hover { border-color: var(--color-accent); color: var(--
 .typeOption input { position: absolute; opacity: 0; pointer-events: none; }
 .typeOption input:focus-visible + .chip { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .typeOption input:checked + .chip { background: var(--color-text-primary); border-color: var(--color-text-primary); color: #fff; }
+/* Coloured choices (food kinds): --tone-* come from the option's tone. */
+.typeOption input:checked + .chipToned { background: var(--tone-bg); border-color: var(--tone-border); color: var(--tone-text); font-weight: 600; }
+.chipToned:hover { border-color: var(--tone-border); }
 
 .titleInput {
   font-family: var(--font-heading);

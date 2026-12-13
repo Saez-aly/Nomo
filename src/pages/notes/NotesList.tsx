@@ -1,7 +1,7 @@
 // /notes — all entries (replies never appear here), with search, type and tag
 // filters kept in the URL, and "Load more".
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { Plus, FileText, SearchX } from 'lucide-react';
+import { Plus, FileText, SearchX, Utensils, Heart } from 'lucide-react';
 import { useNotesList } from '../../hooks/useNotes';
 import NoteFilters from '../../components/notes/NoteFilters';
 import NoteCard from '../../components/notes/NoteCard';
@@ -9,6 +9,7 @@ import StatusMessage from '../../components/ui/StatusMessage';
 import Button from '../../components/ui/Button';
 import styles from '../../components/notes/notes.module.css';
 import ui from '../../components/ui/ui.module.css';
+import records from '../../components/records/records.module.css';
 
 export default function NotesList() {
   const [params, setParams] = useSearchParams();
@@ -32,13 +33,14 @@ export default function NotesList() {
     setParams(p, { replace: true }); // filter changes don't pile up in Back history
   }
 
-  // [NOMO-CHANGEPOINT] Spec 10.3 "+" menu: Add Food / Favorite / Gift / Event /
-  // Photo join here as Phases 4–8 create those records. Today: new entry only.
+  // Spec 10.3: add actions inside Notes. Add food / Add favorite open the SAME
+  // forms as the Foods and Favorites pages, so there is one record type each.
+  // [NOMO-CHANGEPOINT] Phases 5–8: Add Gift / Event / Photo join here.
   const newHref = typeKey ? `/notes/new?type=${encodeURIComponent(typeKey)}` : '/notes/new';
 
   return (
     <div className={styles.page}>
-      <header className={styles.pageHeader}>
+      <header className={`${styles.pageHeader} ${records.headerWrap}`}>
         <div>
           <h1 className={styles.pageTitle}>Notes</h1>
           {!isLoading && !isError && (
@@ -47,9 +49,17 @@ export default function NotesList() {
             </p>
           )}
         </div>
-        <Link to={newHref} className={`${ui.button} ${ui.primary}`}>
-          <Plus size={16} aria-hidden="true" /> New entry
-        </Link>
+        <div className={records.headerActions}>
+          <Link to="/foods/new" className={`${ui.button} ${ui.secondary}`}>
+            <Utensils size={16} aria-hidden="true" /> Add food
+          </Link>
+          <Link to="/favorites/new" className={`${ui.button} ${ui.secondary}`}>
+            <Heart size={16} aria-hidden="true" /> Add favorite
+          </Link>
+          <Link to={newHref} className={`${ui.button} ${ui.primary}`}>
+            <Plus size={16} aria-hidden="true" /> New entry
+          </Link>
+        </div>
       </header>
 
       <NoteFilters search={search} typeKey={typeKey} tag={tag} onChange={setFilters} focusKey={focusKey} />

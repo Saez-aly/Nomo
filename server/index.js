@@ -12,6 +12,9 @@ import { errorHandler }      from './middleware/errorHandler.js';
 import healthRouter          from './routes/health.js';
 import notesRouter           from './routes/notes.js';
 import remindersRouter       from './routes/reminders.js';
+import foodsRouter           from './routes/foods.js';
+import favoritesRouter       from './routes/favorites.js';
+import imagesRouter          from './routes/images.js';
 
 const app = express();
 
@@ -36,9 +39,12 @@ app.use(devAuthMiddleware);
 app.use('/api/health', healthRouter);
 app.use('/api/notes',  notesRouter);   // Phase 3
 app.use('/api/reminders', remindersRouter); // D-010: separate from notes
+app.use('/api/foods',     foodsRouter);     // Phase 4
+app.use('/api/favorites', favoritesRouter); // Phase 4
+app.use('/api/images',    imagesRouter);    // D-013: own pictures (raw bytes, not JSON)
 
 // [NOMO-CHANGEPOINT] Register new route modules below as phases are completed.
-// Example (Phase 4):  app.use('/api/foods', foodsRouter);
+// Example (Phase 5):  app.use('/api/gifts', giftsRouter);
 
 // ── Error handler (must be registered last) ───────────────────────────────────
 app.use(errorHandler);

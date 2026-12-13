@@ -28,6 +28,16 @@
   --color-border:          #DDD3CD;   /* Card and panel borders, dividers     */
   --color-border-subtle:   #E6DDD8;   /* Light dividers                       */
 
+  /* [NOMO-CONFIG] Food kind colours (picked chip): full colour with white text.
+     Warm, muted shades chosen to sit with the taupe/rose palette; white text is
+     4.5:1 or better on each. Yellow is a deep golden mustard so white stays readable. */
+  --kind-craving-bg:   #94700F;  --kind-craving-border:   #94700F;  --kind-craving-text:   #FFFFFF;  /* yellow */
+  --kind-favorite-bg:  #56784A;  --kind-favorite-border:  #56784A;  --kind-favorite-text:  #FFFFFF;  /* green  */
+  --kind-try-bg:       #4A6D8F;  --kind-try-border:       #4A6D8F;  --kind-try-text:       #FFFFFF;  /* blue   */
+  --kind-cookbook-bg:  #7A5640;  --kind-cookbook-border:  #7A5640;  --kind-cookbook-text:  #FFFFFF;  /* brown  */
+  --kind-disliked-bg:  #AD4638;  --kind-disliked-border:  #AD4638;  --kind-disliked-text:  #FFFFFF;  /* red    */
+  --kind-order-bg:     #A9566A;  --kind-order-border:     #A9566A;  --kind-order-text:     #FFFFFF;  /* pink   */
+
   /* ── Typography ──────────────────────────────────────────────────────── */
   /* [NOMO-CONFIG] Fonts: loaded from Google Fonts in index.html.           */
   --font-sans:    'Inter', system-ui, -apple-system, sans-serif;

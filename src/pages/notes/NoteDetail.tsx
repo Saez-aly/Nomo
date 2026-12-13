@@ -11,6 +11,7 @@ import { formatDateTime, formatDay } from '../../lib/dates';
 import { ApiError } from '../../lib/apiClient';
 import ReplyThread from '../../components/notes/ReplyThread';
 import RevisionHistory from '../../components/notes/RevisionHistory';
+import NoteLinkedRecords from '../../components/records/NoteLinkedRecords';
 import IconButton from '../../components/ui/IconButton';
 import Button from '../../components/ui/Button';
 import StatusMessage from '../../components/ui/StatusMessage';
@@ -76,7 +77,7 @@ export default function NoteDetail() {
 
       {confirmDelete && (
         <div className={`${styles.banner} ${styles.bannerError}`} role="alertdialog" aria-label="Delete this note?">
-          <span>Delete this note? Its updates and edit history are deleted too. This can't be undone.</span>
+          <span>Delete this note? Its updates and edit history are deleted too. Foods and favorites made from it are kept. This can't be undone.</span>
           <span className={styles.bannerActions}>
             <Button size="sm" onClick={() => setConfirmDelete(false)} autoFocus>Cancel</Button>
             <Button size="sm" variant="danger" loading={remove.isPending}
@@ -125,6 +126,9 @@ export default function NoteDetail() {
         {/* [NOMO-TODO] Phase 3C: image attachments (slideshow) render here. */}
         {/* [NOMO-CHANGEPOINT] Phase 8 people / Phase 10 related records render here. */}
       </article>
+
+      {/* Phase 4 (spec 15, D-011): foods and favorites made from this note. */}
+      <NoteLinkedRecords noteId={note.id} />
 
       <ReplyThread noteId={note.id} />
     </div>

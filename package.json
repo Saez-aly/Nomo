@@ -11,7 +11,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test:web": "vitest run --dir src",
-    "test:server": "node --test server/tests/notes.helpers.test.js server/tests/notes.http.test.js server/tests/notes.service.test.js server/tests/reminders.test.js"
+    "test:server": "node --test server/tests/notes.helpers.test.js server/tests/notes.http.test.js server/tests/notes.service.test.js server/tests/reminders.test.js server/tests/foods.test.js server/tests/favorites.test.js server/tests/images.test.js"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.0",

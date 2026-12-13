@@ -117,3 +117,122 @@ export interface ReminderInput {
   completed?: boolean;
   clientId?: string;
 }
+
+// ── Foods and Favorites (Phase 4) ─────────────────────────────────────────────
+// Shapes mirror toFoodDto() / toFavoriteDto() in server/services. Links are
+// references (spec 15.1): `label` is the name when the link was made; pages
+// load the linked record itself to show its current name, or "… was deleted".
+
+export interface LinkRef {
+  id: string;
+  label: string;
+}
+
+/** One page of a list ("Load more"). */
+export interface RecordsPage<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+/** Dashboard counts. byKey = per classification (foods) or category (favorites). */
+export interface RecordsSummary {
+  total: number;
+  byKey: Record<string, number>;
+}
+
+export interface FoodRecord {
+  id: string;
+  name: string;
+  whyLikes: string;
+  /** Kind "Disliked": why she doesn't like it. */
+  whyDislikes: string;
+  /** How she likes it (D-012). */
+  preferences: string;
+  /** Kind "Order preference" (fast food): one short item each, e.g. "spicy". */
+  orderPreferences: string[];
+  place: string;
+  /** Kind "Cookbook": a similar food that inspired it. */
+  inspoFood: string;
+  ingredients: string[];
+  recipeSteps: string[];
+  /** Outside recipe page, shown as "From <site>" (spec 06.2). '' = none. */
+  recipeSourceUrl: string;
+  /** Kind "Wants to try": where she saw it (a post or video link). '' = none. */
+  seenUrl: string;
+  /** Picture by web link (D-011) or own picture "/api/images/<id>" (D-013). '' = none. */
+  imageUrl: string;
+  classifications: string[];
+  sourceNote: LinkRef | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** What the app may send. sourceNoteId null = unlink. */
+export interface FoodInput {
+  name?: string;
+  whyLikes?: string;
+  whyDislikes?: string;
+  preferences?: string;
+  orderPreferences?: string[];
+  place?: string;
+  inspoFood?: string;
+  ingredients?: string[];
+  recipeSteps?: string[];
+  recipeSourceUrl?: string;
+  seenUrl?: string;
+  imageUrl?: string;
+  classifications?: string[];
+  sourceNoteId?: string | null;
+  clientId?: string;
+}
+
+export interface FoodsFilter {
+  search?: string;
+  classification?: string;
+}
+
+export interface FavoriteRecord {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  whyLikes: string;
+  preferences: string;
+  dislikes: string;
+  imageUrl: string;
+  tags: string[];
+  sourceNote: LinkRef | null;
+  food: LinkRef | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FavoriteInput {
+  name?: string;
+  category?: string;
+  description?: string;
+  whyLikes?: string;
+  preferences?: string;
+  dislikes?: string;
+  imageUrl?: string;
+  tags?: string[];
+  sourceNoteId?: string | null;
+  foodId?: string | null;
+  clientId?: string;
+}
+
+export interface FavoritesFilter {
+  search?: string;
+  tag?: string;
+  category?: string;
+  foodId?: string;
+}
+
+/** GET /api/notes/:id/linked: records made from one note. */
+export interface NoteLinks {
+  foods: { id: string; name: string }[];
+  favorites: { id: string; name: string; category: string }[];
+}

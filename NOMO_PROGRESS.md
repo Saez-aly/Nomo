@@ -1,7 +1,7 @@
 # NOMO — DEVELOPMENT PROGRESS
 
-**Last updated:** 2026-12-10
-**Current phase:** PHASE 3 — Notes (built; awaiting manual check; images = Phase 3C)
+**Last updated:** 2026-12-13
+**Current phase:** PHASE 4 — Foods & Favorites (built; awaiting manual check; photo uploads = Phase 3C)
 
 ## Session 1 — 2026-12-05
 Objective: 00.2 Documentation + 00.3 Customization markers.
@@ -74,6 +74,43 @@ Verified: test:server 33/33, test:web 11/11 (PowerShell), tsc clean, build ok,
 all new pages compile on the Vite dev server, /api proxy works.
 Not yet verified: the manual browser checklist (product owner).
 
+## Session 6 — 2026-12-12 to 2026-12-13 (commit cc02046)
+Objective: reminders as their own records (D-010) + desktop/phone redesign.
+
+Completed:
+- Reminders moved out of Notes: Reminder model, /api/reminders, Quick Reminders
+  add / tick / delete, server/scripts/moveReminderNotes.js; tests 34/34.
+- Desktop layout from the reference image (dark sidebar, greeting + search,
+  album + Upcoming Events, 5 picture cards, Recent Notes | Quick Reminders);
+  phone uses the same palette and fonts; short phone date; logo in sidebar.
+
+## Session 7 — 2026-12-13
+Objective: Phase 4 — Foods and Favorites (decisions D-011).
+
+Completed:
+- Fixed `npm run test:web` finding no tests when the terminal starts in a
+  lowercase `c:\` folder (vite.config.ts).
+- Server: Food and Favorite models, /api/foods and /api/favorites (list with
+  search / tag / kind or category filters + paging, summary, get, create with
+  clientId, update, delete), GET /api/notes/:id/linked, shared input readers
+  (server/lib/recordFields.js) and link checks (server/services/linksService.js).
+- Links (spec 15): food → source note; favorite → source note and → food.
+  Stored as references; a link can only point to the same user's records;
+  a deleted note/food leaves the link and pages say "… was deleted".
+- Frontend: /foods, /foods/new, /foods/:id, /foods/:id/edit and the same for
+  /favorites; note page "Made from this note" with Save as food / Add to
+  favorites; food page Add to favorites; Notes page Add food / Add favorite;
+  dashboard Foods and Favorites counts.
+- Tests: 17 new server tests (51 total).
+
+Verified: test:server 51/51 (live MongoDB Atlas), test:web 11/11 (Git Bash and
+PowerShell), tsc clean, build ok, live API round trip through the Vite proxy,
+headless-browser click-through (save from note, validation message, favorite
+from food, note "made from" list, dashboard count, deleted-note message, edit
+after the note was deleted), desktop and 390px phone screenshots. All sample
+records were deleted afterwards.
+Not yet verified: the manual browser checklist (product owner).
+
 ## Phase tracker
 
 | Phase | Status |
@@ -81,7 +118,7 @@ Not yet verified: the manual browser checklist (product owner).
 | 1 — Foundation | COMPLETE |
 | 2 — Design System & Dashboard | COMPLETE (layout; widgets show empty states until their data exists) |
 | 3 — Notes | IN PROGRESS — built; manual check pending; image uploads = Phase 3C |
-| 4 — Foods & Favorites | NOT STARTED |
+| 4 — Foods & Favorites | IN PROGRESS — built; manual check pending; photo uploads = Phase 3C, recipe web search = Phase 12 |
 | 5 — Gift Ideas | NOT STARTED |
 | 6 — Calendar & Reminders | NOT STARTED |
 | 7 — Cycle Tracker | NOT STARTED |
@@ -97,17 +134,34 @@ Not yet verified: the manual browser checklist (product owner).
 - Full stack boots (Vite :5173 → proxy → Express :4000 → MongoDB Atlas).
 - Responsive layout shell (desktop sidebar, mobile bottom nav), routing.
 - Notes API, fully tested against the real database.
-- Notes UI: create, read, edit, delete, search, filter, reminders, updates, history.
-- Dashboard Notes count, Recent Notes, Quick Reminders.
+- Notes UI: create, read, edit, delete, search, filter, updates, history.
+- Reminders (own records, D-010): Quick Reminders add, tick done, delete.
+- Foods: create, read, edit, delete, search, kind filter, why she likes it,
+  preference (how she likes it), recipe (ingredients, steps, outside recipe
+  link), picture by web link, source note. No description, taste, texture or
+  tags (D-012). Kind "Order preference" uses a short card with her order as chips.
+  Kind "Disliked" uses a short card: name + why she doesn't like it.
+  Kind "Wants to try" uses a short card: name + link where she saw it.
+  Kind "Homemade" removed.
+  Kind "Personally created" shows as "Cookbook": "A key to her heart",
+  "Inspo food", own picture; no "Why she likes it", place or outside-recipe link.
+- Favorites: picture grid, 13 categories, create, read, edit, delete, search,
+  category and tag filters, link to a food and to a source note.
+- Dashboard Notes, Foods and Favorites counts, Recent Notes, Quick Reminders.
 
 ## Incomplete / next steps
-- Phase 3C: image attachments (needs Cloudinary or S3 account) — button disabled.
+- Cookbook foods already take her own photo, stored in MongoDB (D-013). Phase 3C
+  moves those to cloud storage, adds thumbnails, and removes unused pictures.
+- Phase 3C: image uploads (needs Cloudinary or S3 account). Notes' image button
+  stays disabled; Foods and Favorites take a picture by web link until then (D-011).
+- Recipe web search (spec 06.2) and image search — Phase 12.
+- Food links to reminders and events — Phase 6; to people and photos — Phase 8.
 - Editing replies (needs revisions) — add/delete only.
-- Food/Gift/Favorites entries are notes until Phases 4–5 (D-009 C1).
-- Calendar view, times, recurrence, notifications — Phase 6 (reads reminder notes).
+- Gift entries are notes until Phase 5.
+- Calendar view, times, recurrence, notifications — Phase 6 (reads reminders).
 - Entry-type settings screen — Phase 9 (list is in src/config/nomo.ts today).
-- Vitest fails to find tests when run from Git Bash (lowercase c: drive);
-  run `npm run test:web` from PowerShell.
+- The app bundle is now just over Vite's 500 kB warning; split pages per route
+  (React.lazy) in Phase 14 or sooner.
 
 ## Notes
 - src/hooks/useHealth.ts and src/data/health.ts are currently unused (the
